@@ -32,10 +32,15 @@ jobs:
       - run: pnpm install --filter react-desk... --no-frozen-lockfile
       - run: pnpm --filter react-desk... build
         env:
-          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_BASE: /${{ github.event.repository.name }}/react-desk/
+      - name: Montar o site com uma pasta por app
+        run: |
+          mkdir -p site
+          cp .github/pages/index.html site/index.html
+          cp -r apps/react-desk/dist site/react-desk
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: apps/react-desk/dist
+          path: site
 
   deploy:
     needs: build
