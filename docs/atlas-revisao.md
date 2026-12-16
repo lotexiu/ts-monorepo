@@ -16,8 +16,8 @@ Situação em 16/12/2026.
 | Mais partes de sistema operacional | Parcial: menus de contexto e "mostrar a área de trabalho". Faltam notificações, gerenciador de arquivos, áreas de trabalho virtuais, sons |
 | Equalizador (referência em `estudio-equalizador.html`) | Feito: app "Equalizador", com `BiquadUtils` e `LogScale` novos na lib |
 | Mini navegador falso | Feito: app "Navegador", com abas, histórico e páginas que mostram `@lotexiu/br`, teclado e mouse, `PlainTime` e `Duration` |
-| Criar o próprio app | Próxima rodada |
-| Mais funções das libs na vitrine | Próxima rodada (ver item 4) |
+| Criar o próprio app | Feito: app "Criador de apps" (HTML, CSS e JavaScript em iframe isolado, com realce pelo motor de linguagem da lib; os apps salvos entram no menu iniciar) |
+| Mais funções das libs na vitrine | Em andamento (ver item 4) |
 
 ## 2. O que a vitrine precisou criar e poderia virar biblioteca
 
@@ -95,12 +95,10 @@ O `StylePreset` fica em `@lotexiu/typescript` porque só combina o que o tema j�
 
 ## 4. Partes das libs que a vitrine ainda não mostra
 
-- `language` e `parser`: um editor com realce de sintaxe é o exemplo natural.
-- `br`: `cnpj`, `cep`, telefone e UF (só o CPF aparece).
-- `subscription`, `cache`, `checksum`, `chunk`, `id`, `result`.
-- `KeyboardState` e `MouseState`: um visor de teclas e ponteiro.
-- `plain`: `Duration` e `PlainTime`.
+- `subscription`, `cache`, `checksum` (só por dentro do `@lotexiu/br`), `chunk`, `result`.
 - `useSignal`, `useComputed` e `useMutableReactive`.
+
+Passaram a aparecer: `language` e `parser` (Criador de apps), `br` completo, `id`, `KeyboardState`, `MouseState`, `PlainTime`, `Duration` e `ValueHistory` (Navegador), filtros de áudio e escala logarítmica (Equalizador).
 
 ## 5. Publicação
 
