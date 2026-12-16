@@ -14,7 +14,7 @@ Situação em 16/12/2026.
 | Botão principal (menu iniciar) | Feito |
 | Tela de bloqueio, cursor customizado | Feito |
 | Mais partes de sistema operacional | Parcial: menus de contexto e "mostrar a área de trabalho". Faltam notificações, gerenciador de arquivos, áreas de trabalho virtuais, sons |
-| Equalizador (referência em `estudio-equalizador.html`) | Próxima rodada |
+| Equalizador (referência em `estudio-equalizador.html`) | Feito: app "Equalizador", com `BiquadUtils` e `LogScale` novos na lib |
 | Mini navegador falso | Próxima rodada |
 | Criar o próprio app | Próxima rodada |
 | Mais funções das libs na vitrine | Próxima rodada (ver item 4) |
