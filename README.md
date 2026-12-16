@@ -2,11 +2,22 @@
 
 Monorepo (pnpm workspaces + Turborepo) que reúne minhas bibliotecas TypeScript e os apps que as consomem. Cada pacote vive em seu próprio repositório e entra aqui como submódulo git.
 
+## Ver funcionando
+
+**https://lotexiu.github.io/ts-monorepo/** — vitrines das bibliotecas, uma por framework.
+
+| Vitrine | Endereço | Versão das bibliotecas |
+|---|---|---|
+| React (`react-desk`) | https://lotexiu.github.io/ts-monorepo/react-desk/ | **dev**: compilada daqui, com `workspace:*` (o estado mais recente dos pacotes) |
+
+A publicação é automática a cada push na `main` (`.github/workflows/pages.yml`). Uma versão da vitrine usando os pacotes publicados no npm ainda não existe.
+
 ## Pacotes (`packages/`)
 
 | Pacote | Descrição |
 |---|---|
 | [`typescript`](https://github.com/lotexiu/typescript) | Núcleo sem dependência de framework: signals/computed, máscara de input, gerenciadores de teclado, mouse e tema, paleta de cores. |
+| [`dom`](https://github.com/lotexiu/dom) | Única camada que toca o DOM: ponteiro, gestos, foco, posicionamento flutuante, canvas em Worker e variáveis CSS. |
 | [`react`](https://github.com/lotexiu/react) | Adaptador React: hooks sobre signals (compatível com SSR e React Compiler). Veja [README-ReactWrapper.md](README-ReactWrapper.md). |
 | [`br`](https://github.com/lotexiu/br) | CPF, CNPJ (alfanumérico), CEP, telefone e UF como dados validados por vetores de teste. |
 | [`vite-utils`](https://github.com/lotexiu/vite-utils) | Plugins Vite para build das bibliotecas. |
@@ -36,7 +47,7 @@ Outros scripts úteis: `pnpm format` (Prettier), `pnpm upd` (atualiza dependênc
 ```
 ts-monorepo/
 ├── apps/        # angular-desk, react-desk, svelte-desk (submódulos)
-├── packages/    # typescript, react, br, vite-utils, eslint-config, typescript-config
+├── packages/    # typescript, dom, react, br, vite-utils, eslint-config, typescript-config
 ├── turbo.json   # pipeline de build, lint e dev
 └── pnpm-workspace.yaml
 ```
