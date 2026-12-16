@@ -1,6 +1,6 @@
 # Atlas: o que falta, o que a vitrine precisou criar e proposta para os temas
 
-Situação em 16/12/2026. Da seção "Temas", o atalho `StylePreset` já existe; o resto ainda é proposta.
+Situação em 16/12/2026.
 
 ## 1. Feedbacks
 
@@ -72,34 +72,26 @@ Também aceita `adjustments` (somar ou traduzir), `status` (paletas de erro, suc
 
 Os 13 estilos da vitrine passaram a usar o `StylePreset`. As variáveis CSS geradas são iguais às de antes, menos no modo claro com o contraste alterado: ali o controle agia ao contrário e foi corrigido.
 
-### Componentes por estilo
+### Componentes por estilo (feito)
 
-`ThemeStyle` já aceita `components` de qualquer tipo, e a lib não precisa saber o que são. O app define os encaixes, com um padrão para cada um:
+`ThemeStyle` já aceita `components` de qualquer tipo, e a lib não precisa saber o que são. O app define os encaixes:
 
 ```ts
-type TDeskComponents = {
-	Background?: ComponentType;
-	WindowFrame?: ComponentType<{ width: number; height: number; active: boolean }>;
-	Surface?: ComponentType<{ children: ReactNode }>;
+type TStyleInfo = {
+	Background: ComponentType;
+	Frame?: ComponentType<{ width: number; height: number; seed: string }>;
 };
 ```
 
-A janela desenha `WindowFrame` atrás do conteúdo quando o estilo o fornece.
+A janela desenha `Frame` atrás do conteúdo quando o estilo o fornece. O resto (botão, cartão, campo) é trocado por CSS com `[data-style='...']`, sem componente.
 
-### Como seriam os dois estilos que você descreveu
+### Os dois estilos descritos (feitos)
 
-**Desenho à mão com "line boil".** O `WindowFrame` desenha a borda três vezes, cada uma com um tremor diferente (`ValueNoise` sobre os pontos de um retângulo, virando caminho com `PathBuilder`), e uma animação CSS alterna qual das três está visível, umas 8 vezes por segundo. Só a moldura muda, o texto não treme, e alternar opacidade é barato. O gerador de traço tremido seria um módulo novo pequeno em `typescript` (algo como `SketchUtils.variants(retângulo, { jitter, count: 3 })`). O fundo é papel amassado gerado por ruído.
+**Rascunho (line boil).** A moldura é desenhada três vezes, cada uma com um tremor diferente, e o CSS alterna qual está visível. Só o traço se mexe, o texto não. O traço tremido virou `SketchUtils` em `@lotexiu/typescript` (`line`, `rectangle`, `shape`, `variants`). O fundo é papel amassado com pautas e rabiscos.
 
-**Paper Mario.** Superfícies com contorno grosso, sombra deslocada como recorte de papel, janela que abre "desdobrando" (animação de `transform`) e fundo em camadas com paralaxe. Usa os mesmos encaixes, sem nada novo na lib.
+**Recorte (Paper Mario).** Borda de papel rasgado com sombra deslocada, botões e ícones como adesivos, janela que abre desdobrando e fundo em camadas com paralaxe. Não precisou de nada novo na lib.
 
-### Ordem sugerida
-
-1. ~~`StylePreset` na lib e os estilos atuais reescritos com ele.~~ Feito.
-2. Encaixe `WindowFrame` na vitrine.
-3. Estilo "Rascunho" (line boil) com o gerador de traço tremido.
-4. Estilo "Recorte" (Paper Mario).
-
-O `StylePreset` fica em `@lotexiu/typescript` porque só combina o que o tema já tem. Estilos visuais prontos (CSS, SVG, componentes) são candidatos a uma lib própria depois que os dois primeiros existirem na vitrine.
+O `StylePreset` fica em `@lotexiu/typescript` porque só combina o que o tema já tem. Os estilos visuais prontos (CSS, SVG, componentes) são candidatos a uma lib própria, agora que os dois primeiros existem na vitrine.
 
 ## 4. Partes das libs que a vitrine ainda não mostra
 
