@@ -1,6 +1,6 @@
 # Atlas: o que falta, o que a vitrine precisou criar e proposta para os temas
 
-Situação em 16/12/2026. Nada da seção "Temas" foi implementado: é proposta para decidir.
+Situação em 16/12/2026. Da seção "Temas", o atalho `StylePreset` já existe; o resto ainda é proposta.
 
 ## 1. Feedbacks
 
@@ -45,18 +45,19 @@ Um estilo novo hoje exige cerca de 90 linhas de fábrica (escritas no app) mais 
 
 A estrutura genérica (`ThemeStyle`) continua como está. Por cima dela, um atalho para o caso comum, usando as paletas prontas da lib.
 
-**Nível 1: uma linha**
+**Nível 1: uma linha** (feito)
 
 ```ts
-const lavanda = StylePreset.create({ name: 'lavanda', accent: PALETTES_TYPES.Light.LAVENDER });
+const lavanda = new StylePreset({ name: 'lavanda', accent: PALETTES_TYPES.Light.LAVENDER });
+const tema = new Theme({ style: lavanda.style });
 ```
 
-Entrega papéis com contraste exigido (`background`, `surface`, `text`, `accent`...), ajustes padrão (arredondamento, densidade, animações) e as variáveis CSS.
+Entrega papéis com contraste exigido, ajustes (arredondamento, densidade, animações) e as variáveis CSS. `lavanda.palettes('#e8590c')` dá as paletas para outra cor de destaque.
 
-**Nível 2: ajustar só o que importa**
+**Nível 2: ajustar só o que importa** (feito)
 
 ```ts
-const terminal = StylePreset.create({
+const terminal = new StylePreset({
 	name: 'terminal',
 	accent: PALETTES_TYPES.Neon.NEON_GREEN,
 	surfaces: 'neutral',
@@ -65,7 +66,11 @@ const terminal = StylePreset.create({
 });
 ```
 
-**Nível 3: tudo na mão**, com `new ThemeStyle(...)`, como hoje.
+Também aceita `adjustments` (somar ou traduzir), `status` (paletas de erro, sucesso e aviso) e `components`.
+
+**Nível 3: tudo na mão**, com `new ThemeStyle(...)`, como antes.
+
+Os 13 estilos da vitrine passaram a usar o `StylePreset`. As variáveis CSS geradas são iguais às de antes, menos no modo claro com o contraste alterado: ali o controle agia ao contrário e foi corrigido.
 
 ### Componentes por estilo
 
@@ -89,15 +94,12 @@ A janela desenha `WindowFrame` atrás do conteúdo quando o estilo o fornece.
 
 ### Ordem sugerida
 
-1. `StylePreset` na lib e reescrever os estilos atuais com ele (prova que o atalho cobre o que já existe).
+1. ~~`StylePreset` na lib e os estilos atuais reescritos com ele.~~ Feito.
 2. Encaixe `WindowFrame` na vitrine.
-3. Estilo "Rascunho" (line boil) com `SketchUtils`.
+3. Estilo "Rascunho" (line boil) com o gerador de traço tremido.
 4. Estilo "Recorte" (Paper Mario).
 
-### Para decidir
-
-- O atalho entra na lib `typescript` (vale para Angular e Svelte) ou fica só nas vitrines por enquanto? A sugestão é a lib.
-- `StylePreset` é um nome provisório.
+O `StylePreset` fica em `@lotexiu/typescript` porque só combina o que o tema já tem. Estilos visuais prontos (CSS, SVG, componentes) são candidatos a uma lib própria depois que os dois primeiros existirem na vitrine.
 
 ## 4. Partes das libs que a vitrine ainda não mostra
 
@@ -112,3 +114,7 @@ A janela desenha `WindowFrame` atrás do conteúdo quando o estilo o fornece.
 
 - **dev**: https://lotexiu.github.io/ts-monorepo/react-desk/, compilada no monorepo com `workspace:*`.
 - **npm** (depois): o `react-desk` compilado sozinho com os pacotes publicados, em `lotexiu.github.io/react-desk`. Depende de publicar versões novas no npm, o que ainda não foi feito.
+
+## 6. Versões pendentes
+
+Combinado em 16/12/2026 para depois: publicar as libs no npm com versão nova e criar as tags correspondentes nas libs e no `react-desk` (que ainda não tem nenhuma).
