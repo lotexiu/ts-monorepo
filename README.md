@@ -9,6 +9,7 @@ Monorepo (pnpm workspaces + Turborepo) que reúne minhas bibliotecas TypeScript 
 | Vitrine | Endereço | Versão das bibliotecas |
 |---|---|---|
 | React (`react-desk`) | https://lotexiu.github.io/ts-monorepo/react-desk/ | **dev**: compilada daqui, com `workspace:*` (o estado mais recente dos pacotes) |
+| Angular (`angular-desk`) | https://lotexiu.github.io/ts-monorepo/angular-desk/ | **dev**: mesma mesa de trabalho; parte dos exemplos ainda em portagem |
 
 A publicação é automática a cada push na `main` (`.github/workflows/pages.yml`). Uma versão da vitrine usando os pacotes publicados no npm ainda não existe.
 
