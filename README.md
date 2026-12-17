@@ -16,7 +16,7 @@ A publicação é automática a cada push na `main` (`.github/workflows/pages.ym
 
 ## Skills para o Claude Code
 
-Quem usa as bibliotecas com o Claude Code pode instalar três skills que guiam o projeto (como começar, como ligar ao React, como manter a interface rápida):
+Quem usa as bibliotecas com o Claude Code pode instalar cinco skills que guiam o projeto (como começar, como ligar ao React, ao Angular e ao Svelte, como manter a interface rápida):
 
 ```bash
 /plugin install lotexiu --marketplace lotexiu/ts-monorepo

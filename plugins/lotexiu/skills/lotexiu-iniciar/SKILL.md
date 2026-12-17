@@ -1,6 +1,6 @@
 ---
 name: lotexiu-iniciar
-description: Use ao começar ou revisar um projeto que usa as bibliotecas @lotexiu/* (typescript, dom, react, angular, br). Ajuda a escolher o pacote, instalar, importar por subcaminho e decidir onde cada código novo deve morar. Use também diante de erro de importação, de versão incompatível ou de dist desatualizado em monorepo.
+description: Use ao começar ou revisar um projeto que usa as bibliotecas @lotexiu/* (typescript, dom, react, angular, svelte, br). Ajuda a escolher o pacote, instalar, importar por subcaminho e decidir onde cada código novo deve morar. Use também diante de erro de importação, de versão incompatível ou de dist desatualizado em monorepo.
 ---
 
 # Começando com as bibliotecas @lotexiu
@@ -13,9 +13,10 @@ description: Use ao começar ou revisar um projeto que usa as bibliotecas @lotex
 | `@lotexiu/dom` | A única camada que toca o DOM: aplica partes headless, prende o foco, detecta clique fora, posiciona flutuantes, gestos, variáveis CSS, canvas. | `typescript` |
 | `@lotexiu/react` | Hooks que ligam signals e partes headless ao React. | `typescript`, `dom`, `react >= 18` |
 | `@lotexiu/angular` | Mesma ligação para Angular (`fromReactive`, `track`, diretiva `lxPart`). | `typescript`, `dom`, `@angular/core >= 19` |
+| `@lotexiu/svelte` | Mesma ligação para Svelte 5: `fromReactive`, `track` e anexos (`part`, `portal`, `focusTrap`, `layer`, `floating`, `drag`...). | `typescript`, `dom`, `svelte >= 5.29` |
 | `@lotexiu/br` | Regras do Brasil: CPF, CNPJ, CEP, telefone, UF. | `typescript` |
 
-Versões atuais: `typescript` 3.x, `dom`, `react` e `angular` 2.x, `br` 1.x. Vindo da 2.x do `typescript`, leia `docs/guide/migration-3.md` do pacote.
+Versões atuais: `typescript` 3.x, `dom`, `react` e `angular` 2.x, `svelte` e `br` 1.x. Vindo da 2.x do `typescript`, leia `docs/guide/migration-3.md` do pacote.
 
 ## Instalar
 
@@ -35,7 +36,7 @@ Funciona com npm e yarn também. Instale as peer dependencies junto, senão o ge
 
 1. Lógica pura e estado: no núcleo, em forma de controle headless quando for interface.
 2. Medir ou escutar elementos do navegador: em `dom`.
-3. Só a ligação com o framework: no adaptador (`react` ou `angular`).
+3. Só a ligação com o framework: no adaptador (`react`, `angular` ou `svelte`).
 4. Regra regional: em `br`, nunca no núcleo.
 5. Catálogo, textos, telas e persistência: no seu app.
 
