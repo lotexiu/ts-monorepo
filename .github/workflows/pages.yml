@@ -22,7 +22,7 @@ jobs:
       - name: Baixar apenas os submódulos usados pela vitrine
         run: |
           git submodule update --init --depth 1 \
-            apps/react-desk apps/angular-desk \
+            apps/react-desk apps/angular-desk apps/svelte-desk \
             packages/typescript packages/dom packages/react packages/angular packages/br \
             packages/vite-utils packages/typescript-config packages/eslint-config
       - uses: pnpm/action-setup@v4
@@ -30,9 +30,9 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --filter react-desk... --filter angular-desk... --no-frozen-lockfile
+      - run: pnpm install --filter react-desk... --filter angular-desk... --filter svelte-desk... --no-frozen-lockfile
       - name: Compilar as bibliotecas
-        run: pnpm --filter "react-desk^..." --filter "angular-desk^..." build
+        run: pnpm --filter "react-desk^..." --filter "angular-desk^..." --filter "svelte-desk^..." build
       - name: Compilar a vitrine React
         run: pnpm --filter react-desk build
         env:
@@ -41,12 +41,17 @@ jobs:
         run: pnpm --filter angular-desk build:pages
         env:
           VITE_BASE: /${{ github.event.repository.name }}/angular-desk/
+      - name: Compilar a vitrine Svelte
+        run: pnpm --filter svelte-desk build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/svelte-desk/
       - name: Montar o site com uma pasta por app
         run: |
           mkdir -p site
           cp .github/pages/index.html site/index.html
           cp -r apps/react-desk/dist site/react-desk
           cp -r apps/angular-desk/dist/angular-desk/browser site/angular-desk
+          cp -r apps/svelte-desk/build site/svelte-desk
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
