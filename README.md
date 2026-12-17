@@ -12,6 +12,16 @@ Monorepo (pnpm workspaces + Turborepo) que reúne minhas bibliotecas TypeScript 
 
 A publicação é automática a cada push na `main` (`.github/workflows/pages.yml`). Uma versão da vitrine usando os pacotes publicados no npm ainda não existe.
 
+## Skills para o Claude Code
+
+Quem usa as bibliotecas com o Claude Code pode instalar três skills que guiam o projeto (como começar, como ligar ao React, como manter a interface rápida):
+
+```bash
+/plugin install lotexiu --marketplace lotexiu/ts-monorepo
+```
+
+As skills ficam em [`plugins/lotexiu/skills`](plugins/lotexiu/skills).
+
 ## Pacotes (`packages/`)
 
 | Pacote | Descrição |

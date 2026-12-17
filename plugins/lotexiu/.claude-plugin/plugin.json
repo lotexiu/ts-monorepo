@@ -1,0 +1,8 @@
+{
+  "name": "lotexiu",
+  "description": "Skills para quem usa as bibliotecas @lotexiu/*: como começar, como ligar ao React e como manter a interface rápida.",
+  "version": "1.0.0",
+  "author": { "name": "lotexiu" },
+  "repository": "https://github.com/lotexiu/ts-monorepo",
+  "license": "MIT"
+}

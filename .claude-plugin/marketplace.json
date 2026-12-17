@@ -1,0 +1,16 @@
+{
+  "name": "lotexiu",
+  "owner": {
+    "name": "lotexiu"
+  },
+  "metadata": {
+    "description": "Skills do Claude Code para quem usa as bibliotecas @lotexiu/*."
+  },
+  "plugins": [
+    {
+      "name": "lotexiu",
+      "source": "./plugins/lotexiu",
+      "description": "Skills para quem usa as bibliotecas @lotexiu/*: como começar, como ligar ao React e como manter a interface rápida."
+    }
+  ]
+}
