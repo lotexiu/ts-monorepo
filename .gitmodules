@@ -43,3 +43,6 @@
 [submodule "packages/angular"]
 	path = packages/angular
 	url = https://github.com/lotexiu/angular.git
+[submodule "packages/svelte"]
+	path = packages/svelte
+	url = https://github.com/lotexiu/svelte.git

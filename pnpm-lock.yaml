@@ -193,6 +193,9 @@ importers:
       '@lotexiu/dom':
         specifier: workspace:*
         version: link:../../packages/dom
+      '@lotexiu/svelte':
+        specifier: workspace:*
+        version: link:../../packages/svelte
       '@lotexiu/typescript':
         specifier: workspace:*
         version: link:../../packages/typescript
@@ -408,6 +411,36 @@ importers:
       vitest:
         specifier: ^4.1.9
         version: 4.1.10(@types/node@26.6.6)(jsdom@28.1.0(@noble/hashes@1.8.0))(vite@8.2.0(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(less@4.4.2)(sass-embedded@1.108.2)(sass@1.108.2)(tsx@4.23.7))
+
+  packages/svelte:
+    devDependencies:
+      '@lotexiu/dom':
+        specifier: workspace:*
+        version: link:../dom
+      '@lotexiu/typescript':
+        specifier: workspace:*
+        version: link:../typescript
+      '@lotexiu/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      jsdom:
+        specifier: '*'
+        version: 28.1.0(@noble/hashes@1.8.0)
+      svelte:
+        specifier: ^5.56.1
+        version: 5.56.8(@typescript-eslint/types@8.66.0)
+      tsx:
+        specifier: ^4.19.0
+        version: 4.23.7
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vite:
+        specifier: ^8.0.16
+        version: 8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(less@4.4.2)(sass-embedded@1.108.2)(sass@1.108.2)(tsx@4.23.7)
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.10(@types/node@26.6.6)(jsdom@28.1.0(@noble/hashes@1.8.0))(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(less@4.4.2)(sass-embedded@1.108.2)(sass@1.108.2)(tsx@4.23.7))
 
   packages/typescript:
     devDependencies:

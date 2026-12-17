@@ -23,7 +23,7 @@ jobs:
         run: |
           git submodule update --init --depth 1 \
             apps/react-desk apps/angular-desk apps/svelte-desk \
-            packages/typescript packages/dom packages/react packages/angular packages/br \
+            packages/typescript packages/dom packages/react packages/angular packages/svelte packages/br \
             packages/vite-utils packages/typescript-config packages/eslint-config
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
