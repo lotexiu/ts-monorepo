@@ -18,7 +18,7 @@ const isRect = (stored: unknown): boolean => isRecord(stored) && [stored.x, stor
 const isWindowSnapshot = (stored: unknown): stored is TWindowSnapshot =>
 	isRecord(stored) && typeof stored.id === 'string' && typeof stored.workspace === 'string' && isRect(stored.rect) && STATES.includes(stored.state) && (stored.zone === undefined || (ZONES as readonly unknown[]).includes(stored.zone))
 
-export const isDeskSnapshot = (stored: unknown): boolean => isRecord(stored) && typeof stored.workspace === 'string' && Array.isArray(stored.windows) && stored.windows.every(isWindowSnapshot)
+export const isDeskSnapshot = (stored: unknown): boolean => isRecord(stored) && typeof stored.workspace === 'string' && Array.isArray(stored.windows) && stored.windows.every(isWindowSnapshot) && (stored.taskOrder === undefined || (Array.isArray(stored.taskOrder) && stored.taskOrder.every((id) => typeof id === 'string')))
 
 function describeStoredWindow(id: string) {
 	const { appId, instance } = parseInstanceId(id)

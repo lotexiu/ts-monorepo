@@ -5,6 +5,7 @@ import { focusWindow } from './window-element'
 
 const TEXT_SELECTOR = 'input, textarea, [contenteditable]'
 const OWN_VERTICAL_ARROWS_SELECTOR = 'select, [role="combobox"], [role="listbox"]'
+const TASK_SELECTOR = '.taskbar-tasks .task'
 const HORIZONTAL_ARROWS: readonly string[] = ['ArrowLeft', 'ArrowRight']
 const VERTICAL_ARROWS: readonly string[] = ['ArrowUp', 'ArrowDown']
 const optionKeyTypesText = typeof navigator !== 'undefined' && navigator.userAgent.includes('Mac OS X')
@@ -37,6 +38,7 @@ function shortcutFor(event: KeyboardEvent): (() => void) | undefined {
 	if (event.code === 'KeyQ') return whileOverviewIsClosed(() => windowSwitcher.advance(event.shiftKey ? -1 : 1))
 	const isVertical = VERTICAL_ARROWS.includes(event.key)
 	if (!isVertical && !HORIZONTAL_ARROWS.includes(event.key)) return undefined
+	if (event.shiftKey && cameFrom(event, TASK_SELECTOR)) return undefined
 	if (isVertical && cameFrom(event, OWN_VERTICAL_ARROWS_SELECTOR)) return undefined
 	return whileOverviewIsClosed(() => windowDesk.active()?.frame.placeByKey(event.key))
 }

@@ -134,6 +134,8 @@ html[data-animated='false'] .window { animation: none; }
 .task:hover { background: var(--accent-soft); }
 .task[data-active] { background: var(--accent-soft); border-color: var(--accent); }
 .task[data-minimized] { opacity: 0.6; }
+.taskbar-tasks[data-reordering] .task { transition: translate 0.15s ease; }
+.taskbar-tasks[data-reordering] .task[data-dragging] { position: relative; z-index: 1; transition: none; cursor: grabbing; }
 
 .btn {
 	display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 34px; padding: 0 14px;

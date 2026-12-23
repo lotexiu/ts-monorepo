@@ -1,6 +1,7 @@
 import { computed, signal } from '@lotexiu/typescript'
 import type { Signal, TManagedWindow, TOpenWindowOptions, TWindowPlacement, WindowManager } from '@lotexiu/typescript'
 import { cascadeRects, tileRects } from './arrange'
+import { moveWithin } from './reorder'
 import type { TDeskSnapshot, TWindowSnapshot } from './types'
 
 export class WindowDesk<Data> {
@@ -9,6 +10,11 @@ export class WindowDesk<Data> {
 	readonly workspace: Signal<string | undefined>
 	readonly assignments = signal<ReadonlyMap<string, string>>(new Map())
 	readonly here = computed(() => this.windowsIn(this.workspace() ?? this.workspaces[0]))
+	readonly taskOrder = signal<readonly string[]>([])
+	readonly tasksHere = computed(() => {
+		const order = this.taskOrder()
+		return [...this.here()].sort((left, right) => order.indexOf(left.id) - order.indexOf(right.id))
+	})
 	readonly visibleHere = computed(() => this.here().filter((managed) => managed.frame.state() !== 'minimized'))
 	readonly active = computed(() => this.visibleHere().at(-1))
 	readonly recent = computed(() => {
@@ -20,6 +26,7 @@ export class WindowDesk<Data> {
 	readonly snapshot = computed<TDeskSnapshot>(() => ({
 		workspace: this.workspace() ?? this.workspaces[0],
 		windows: this.manager.windows().map((managed) => this.#snapshotOf(managed)),
+		taskOrder: this.taskOrder(),
 	}))
 
 	constructor(manager: WindowManager<Data>, workspaces: readonly string[]) {
@@ -57,10 +64,17 @@ export class WindowDesk<Data> {
 		this.#focusTopHere()
 	}
 
+	moveTask(id: string, index: number): void {
+		const here = this.tasksHere().map((managed) => managed.id)
+		if (!here.includes(id)) return
+		const moved = [...moveWithin(here, id, index)]
+		this.taskOrder.set(this.taskOrder().map((candidate) => (here.includes(candidate) ? moved.shift()! : candidate)))
+	}
+
 	arrange(layout: 'tile' | 'cascade'): void {
 		const area = this.manager.bounds()
 		if (area === undefined) return
-		const windows = layout === 'tile' ? [...this.visibleHere()].sort((left, right) => left.id.localeCompare(right.id)) : this.visibleHere()
+		const windows = layout === 'tile' ? this.tasksHere().filter((managed) => managed.frame.state() !== 'minimized') : this.visibleHere()
 		const rects = layout === 'tile' ? tileRects(windows.length, area) : cascadeRects(windows.length, area)
 		windows.forEach((managed, index) => {
 			managed.frame.place('maximized')
@@ -92,6 +106,7 @@ export class WindowDesk<Data> {
 			if (state === 'maximized') frame.maximize()
 			if (state === 'minimized') frame.minimize()
 		}
+		if (snapshot.taskOrder !== undefined) this.taskOrder.set(this.#onlyOpen([...snapshot.taskOrder, ...this.taskOrder()]))
 		if (this.workspaces.includes(snapshot.workspace)) this.workspace.set(snapshot.workspace)
 	}
 
@@ -105,9 +120,15 @@ export class WindowDesk<Data> {
 		if (top !== undefined) this.manager.focus(top.id)
 	}
 
+	#onlyOpen(ids: readonly string[]): readonly string[] {
+		return [...new Set(ids)].filter((id) => this.manager.get(id) !== undefined)
+	}
+
 	#syncWithOpenWindows(): void {
 		const ids = this.manager.windows().map((managed) => managed.id)
 		const known = this.assignments()
+		const order = this.#onlyOpen([...this.taskOrder(), ...ids])
+		if (order.join() !== this.taskOrder().join()) this.taskOrder.set(order)
 		this.assignments.set(new Map(ids.map((id) => [id, known.get(id) ?? this.workspace() ?? this.workspaces[0]])))
 	}
 }

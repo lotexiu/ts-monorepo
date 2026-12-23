@@ -42,6 +42,35 @@ describe('áreas', () => {
 	})
 })
 
+describe('barra de tarefas', () => {
+	const order = (desk: WindowDesk<string>) => desk.tasksHere().map((managed) => managed.id)
+	it('segue a ordem de abertura e não muda ao focar', () => {
+		const { desk, open } = context
+		open('another')
+		desk.focus('first')
+		expect(order(desk)).toEqual(['first', 'second', 'another'])
+	})
+	it('reordena só a área atual, sem mexer nas outras', () => {
+		const { desk, open } = context
+		open('third')
+		open('fourth')
+		desk.moveToWorkspace('second', '2')
+		desk.moveTask('fourth', 0)
+		expect(order(desk)).toEqual(['fourth', 'first', 'third'])
+		expect(desk.taskOrder()).toEqual(['fourth', 'second', 'first', 'third'])
+	})
+	it('a ordem volta com a sessão, sem as que não abriram, e serve ao lado a lado', () => {
+		const { desk, open, rectOf } = context
+		open('third')
+		desk.moveTask('third', 0)
+		desk.arrange('tile')
+		expect(rectOf('third')).toMatchObject({ x: 0, y: 0 })
+		const other = createDesk()
+		other.desk.reopen(desk.snapshot(), (id) => (id === 'first' ? undefined : { data: id }))
+		expect(order(other.desk)).toEqual(['third', 'second'])
+	})
+})
+
 describe('organizar', () => {
 	it('desfaz encaixe e maximizada antes de organizar', () => {
 		const { desk, rectOf } = context

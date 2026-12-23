@@ -11,4 +11,5 @@ export type TWindowSnapshot = {
 export type TDeskSnapshot = {
 	readonly workspace: string
 	readonly windows: readonly TWindowSnapshot[]
+	readonly taskOrder?: readonly string[]
 }
