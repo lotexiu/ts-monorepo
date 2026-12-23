@@ -6,12 +6,6 @@ export function moveWithin<Item>(items: readonly Item[], item: Item, index: numb
 	return [...others.slice(0, target), item, ...others.slice(target)]
 }
 
-export function keepInRow(spans: readonly TSpan[], from: number, distance: number): number {
-	const dragged = spans[from]
-	const last = spans[spans.length - 1]
-	return Math.min(Math.max(distance, spans[0].start - dragged.start), last.start + last.size - dragged.start - dragged.size)
-}
-
 export function dropIndex(spans: readonly TSpan[], from: number, distance: number): number {
 	const start = spans[from].start + distance
 	const end = start + spans[from].size
@@ -27,4 +21,10 @@ export function neighborOffsets(spans: readonly TSpan[], from: number, to: numbe
 		if (index > from && index <= to) return -room
 		return index < from && index >= to ? room : 0
 	})
+}
+
+export function slotOffset(spans: readonly TSpan[], from: number, to: number): number {
+	const dragged = spans[from]
+	const slot = spans[to]
+	return to > from ? slot.start + slot.size - dragged.size - dragged.start : slot.start - dragged.start
 }

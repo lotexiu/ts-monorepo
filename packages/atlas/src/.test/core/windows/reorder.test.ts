@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dropIndex, keepInRow, moveWithin, neighborOffsets } from '../../../core/windows/reorder'
+import { dropIndex, moveWithin, neighborOffsets, slotOffset } from '../../../core/windows/reorder'
 
 const spans = [{ start: 0, size: 100 }, { start: 104, size: 60 }, { start: 168, size: 140 }]
 
@@ -20,8 +20,9 @@ describe('reordenar uma fileira', () => {
 		expect(neighborOffsets(spans, 0, 1)).toEqual([0, -104, 0])
 		expect(neighborOffsets(spans, 2, 0)).toEqual([144, 144, 0])
 	})
-	it('não sai da fileira', () => {
-		expect(keepInRow(spans, 1, 900)).toBe(144)
-		expect(keepInRow(spans, 1, -900)).toBe(-104)
+	it('a vaga fica onde o item vai cair', () => {
+		expect(slotOffset(spans, 1, 1)).toBe(0)
+		expect(slotOffset(spans, 0, 2)).toBe(208)
+		expect(slotOffset(spans, 2, 0)).toBe(-168)
 	})
 })

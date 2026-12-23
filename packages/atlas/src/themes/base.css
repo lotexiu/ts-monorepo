@@ -134,8 +134,14 @@ html[data-animated='false'] .window { animation: none; }
 .task:hover { background: var(--accent-soft); }
 .task[data-active] { background: var(--accent-soft); border-color: var(--accent); }
 .task[data-minimized] { opacity: 0.6; }
-.taskbar-tasks[data-reordering] .task { transition: translate 0.15s ease; }
-.taskbar-tasks[data-reordering] .task[data-dragging] { position: relative; z-index: 1; transition: none; cursor: grabbing; }
+.taskbar-tasks .task:focus-visible { outline-offset: -2px; }
+.taskbar-tasks[data-reordering] .task { transition: translate 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+html[data-animated='false'] .taskbar-tasks[data-reordering] .task { transition: none; }
+.taskbar .taskbar-tasks .task[data-dragging] { border-color: transparent; background: var(--accent-soft); box-shadow: none; opacity: 1; outline: 2px dashed var(--accent); outline-offset: -2px; }
+.taskbar-tasks .task[data-dragging] > * { visibility: hidden; }
+body > .task.task-ghost { position: fixed; left: 0; top: 0; z-index: 150000; box-sizing: border-box; max-width: none; margin: 0; pointer-events: none; opacity: 1; color: var(--text); border-color: var(--accent); background: linear-gradient(var(--accent-soft), var(--accent-soft)), linear-gradient(var(--surface), var(--surface)), var(--bg); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45); scale: 1.08; rotate: -2deg; transition: scale 0.15s ease-out, rotate 0.15s ease-out; }
+@starting-style { body > .task.task-ghost { scale: 1; rotate: 0deg; } }
+html[data-task-drag], html[data-task-drag] * { cursor: grabbing !important; }
 
 .btn {
 	display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 34px; padding: 0 14px;
