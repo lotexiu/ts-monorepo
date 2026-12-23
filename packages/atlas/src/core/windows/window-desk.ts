@@ -1,19 +1,13 @@
 import { computed, signal } from '@lotexiu/typescript'
-import type { Signal, TManagedWindow, TOpenWindowOptions, TPoint, TRect, WindowManager } from '@lotexiu/typescript'
+import type { Signal, TManagedWindow, TOpenWindowOptions, TWindowPlacement, WindowManager } from '@lotexiu/typescript'
 import { cascadeRects, tileRects } from './arrange'
-import { placementAt, placementRect, placementStep } from './snap'
-import type { TArrowKey, TPlacement } from './snap'
-import type { TDeskSnapshot, TSnappedWindow, TWindowSnapshot } from './types'
-
-const without = <Value>(entries: ReadonlyMap<string, Value>, id: string) => new Map([...entries].filter(([key]) => key !== id))
+import type { TDeskSnapshot, TWindowSnapshot } from './types'
 
 export class WindowDesk<Data> {
 	readonly manager: WindowManager<Data>
 	readonly workspaces: readonly string[]
 	readonly workspace: Signal<string | undefined>
 	readonly assignments = signal<ReadonlyMap<string, string>>(new Map())
-	readonly snapped = signal<ReadonlyMap<string, TSnappedWindow>>(new Map())
-	readonly dropTarget = signal<TPlacement | undefined>(undefined)
 	readonly here = computed(() => this.windowsIn(this.workspace() ?? this.workspaces[0]))
 	readonly visibleHere = computed(() => this.here().filter((managed) => managed.frame.state() !== 'minimized'))
 	readonly active = computed(() => this.visibleHere().at(-1))
@@ -22,11 +16,7 @@ export class WindowDesk<Data> {
 		const minimized = this.here().filter((managed) => managed.frame.state() === 'minimized')
 		return [...[...visible].reverse(), ...[...minimized].reverse()]
 	})
-	readonly previewRect = computed(() => {
-		const target = this.dropTarget()
-		const area = this.manager.bounds()
-		return target === undefined || area === undefined ? undefined : placementRect(target, area)
-	})
+	readonly previewRect = computed(() => this.manager.windows().map((managed) => managed.frame.dropRect()).find((rect) => rect !== undefined))
 	readonly snapshot = computed<TDeskSnapshot>(() => ({
 		workspace: this.workspace() ?? this.workspaces[0],
 		windows: this.manager.windows().map((managed) => this.#snapshotOf(managed)),
@@ -37,7 +27,6 @@ export class WindowDesk<Data> {
 		this.workspaces = workspaces
 		this.workspace = signal<string | undefined>(workspaces[0])
 		manager.windows.subscribe(() => this.#syncWithOpenWindows())
-		manager.bounds.subscribe(() => this.#refitSnapped())
 		this.workspace.subscribe(() => this.#focusTopHere())
 	}
 
@@ -45,10 +34,7 @@ export class WindowDesk<Data> {
 
 	readonly windowsIn = (workspace: string): readonly TManagedWindow<Data>[] => this.manager.windows().filter((managed) => this.workspaceOf(managed.id) === workspace)
 
-	readonly placementOf = (id: string): TPlacement | undefined => {
-		if (this.manager.get(id)?.frame.state() === 'maximized') return 'maximize'
-		return this.snapped().get(id)?.zone
-	}
+	readonly placementOf = (id: string): TWindowPlacement | undefined => this.manager.windows().find((managed) => managed.id === id)?.frame.placement()
 
 	open(id: string, options: TOpenWindowOptions<Data>, workspace = this.workspace() ?? this.workspaces[0]): TManagedWindow<Data> {
 		if (this.manager.get(id) === undefined) this.assignments.set(new Map(this.assignments()).set(id, workspace))
@@ -71,74 +57,15 @@ export class WindowDesk<Data> {
 		this.#focusTopHere()
 	}
 
-	homeRectOf(id: string): TRect | undefined {
-		return this.snapped().get(id)?.previous ?? this.manager.get(id)?.frame.value()
-	}
-
-	place(id: string, placement: TPlacement, previous = this.homeRectOf(id)): boolean {
-		const managed = this.manager.get(id)
-		const area = this.manager.bounds()
-		if (managed === undefined || area === undefined || previous === undefined) return false
-		this.#bringToNormal(managed)
-		if (placement === 'maximize') {
-			this.forgetSnap(id)
-			managed.frame.set(previous)
-			return managed.frame.maximize()
-		}
-		this.snapped.set(new Map(this.snapped()).set(id, { zone: placement, previous }))
-		managed.frame.set(placementRect(placement, area))
-		return true
-	}
-
-	restorePlace(id: string): boolean {
-		const managed = this.manager.get(id)
-		if (managed === undefined) return false
-		if (managed.frame.state() === 'maximized') return managed.frame.restore()
-		const previous = this.snapped().get(id)?.previous
-		if (previous === undefined) return false
-		this.forgetSnap(id)
-		managed.frame.set(previous)
-		return true
-	}
-
-	placeByArrow(id: string, arrow: TArrowKey): boolean {
-		const step = placementStep(this.placementOf(id), arrow)
-		if (step === undefined) return false
-		if (step === 'restore') return this.restorePlace(id)
-		if (step === 'minimize') return this.manager.get(id)?.frame.minimize() ?? false
-		return this.place(id, step)
-	}
-
-	pullOut(id: string, grabbedAt: TPoint, pointer: TPoint): boolean {
-		const managed = this.manager.get(id)
-		const home = this.homeRectOf(id)
-		if (managed === undefined || home === undefined || this.placementOf(id) === undefined) return false
-		const drawn = managed.frame.frame()
-		const share = (grabbedAt.x - drawn.x) / drawn.width
-		this.#bringToNormal(managed)
-		this.forgetSnap(id)
-		managed.frame.set({ ...home, x: pointer.x - share * home.width, y: pointer.y - (grabbedAt.y - drawn.y) })
-		return managed.frame.startGesture('move', pointer)
-	}
-
-	followDrag(pointer: TPoint): void {
-		const area = this.manager.bounds()
-		this.dropTarget.set(area === undefined ? undefined : placementAt(pointer, area))
-	}
-
-	forgetSnap(id: string): void {
-		if (this.snapped().has(id)) this.snapped.set(without(this.snapped(), id))
-	}
-
 	arrange(layout: 'tile' | 'cascade'): void {
 		const area = this.manager.bounds()
 		if (area === undefined) return
 		const windows = layout === 'tile' ? [...this.visibleHere()].sort((left, right) => left.id.localeCompare(right.id)) : this.visibleHere()
-		const homes = windows.map((managed) => this.homeRectOf(managed.id)!)
+		const homes = windows.map((managed) => managed.frame.value())
 		const rects = layout === 'tile' ? tileRects(windows.length, area) : cascadeRects(homes, area)
 		windows.forEach((managed, index) => {
-			this.#bringToNormal(managed)
-			this.forgetSnap(managed.id)
+			managed.frame.place('maximized')
+			managed.frame.restore()
 			managed.frame.set(rects[index])
 		})
 	}
@@ -162,7 +89,7 @@ export class WindowDesk<Data> {
 			const options = describe(id)
 			if (options === undefined) continue
 			const { frame } = this.open(id, { ...options, rect }, this.workspaces.includes(workspace) ? workspace : this.workspaces[0])
-			if (zone !== undefined) this.place(id, zone)
+			if (zone !== undefined) frame.place(zone)
 			if (state === 'maximized') frame.maximize()
 			if (state === 'minimized') frame.minimize()
 		}
@@ -171,13 +98,7 @@ export class WindowDesk<Data> {
 
 	#snapshotOf(managed: TManagedWindow<Data>): TWindowSnapshot {
 		const { id, frame } = managed
-		const snap = this.snapped().get(id)
-		return { id, rect: snap?.previous ?? frame.value(), state: frame.state(), workspace: this.workspaceOf(id), zone: snap?.zone }
-	}
-
-	#bringToNormal(managed: TManagedWindow<Data>): void {
-		if (managed.frame.state() === 'minimized') managed.frame.restore()
-		if (managed.frame.state() === 'maximized') managed.frame.restore()
+		return { id, rect: frame.value(), state: frame.state(), workspace: this.workspaceOf(id), zone: frame.zone() }
 	}
 
 	#focusTopHere(): void {
@@ -189,13 +110,5 @@ export class WindowDesk<Data> {
 		const ids = this.manager.windows().map((managed) => managed.id)
 		const known = this.assignments()
 		this.assignments.set(new Map(ids.map((id) => [id, known.get(id) ?? this.workspace() ?? this.workspaces[0]])))
-		const snapped = this.snapped()
-		if ([...snapped.keys()].some((id) => !ids.includes(id))) this.snapped.set(new Map([...snapped].filter(([id]) => ids.includes(id))))
-	}
-
-	#refitSnapped(): void {
-		const area = this.manager.bounds()
-		if (area === undefined || area.width <= 0 || area.height <= 0) return
-		for (const [id, { zone }] of this.snapped()) this.manager.get(id)?.frame.set(placementRect(zone, area))
 	}
 }

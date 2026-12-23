@@ -1,7 +1,4 @@
-import type { TRect, TWindowState } from '@lotexiu/typescript'
-import type { TSnapZone } from './snap'
-
-export type TSnappedWindow = { readonly zone: TSnapZone; readonly previous: TRect }
+import type { TRect, TSnapZone, TWindowState } from '@lotexiu/typescript'
 
 export type TWindowSnapshot = {
 	readonly id: string

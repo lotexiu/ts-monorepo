@@ -29,7 +29,7 @@ export function parseInstanceId(id: string): { readonly appId: string; readonly 
 }
 
 export function describeWindow(app: TAppDefinition, instance: number): Omit<TOpenWindowOptions<TAppWindowData>, 'rect'> {
-	return { minimum: MINIMUM_SIZE, data: { app: instance === 1 ? app : { ...app, title: `${app.title} (${instance})` } } }
+	return { minimum: MINIMUM_SIZE, snap: true, data: { app: instance === 1 ? app : { ...app, title: `${app.title} (${instance})` } } }
 }
 
 function openInstance(app: TAppDefinition, instance: number): void {
