@@ -39,6 +39,7 @@ export function createHelpTopics({ id, name, help }: TFramework): readonly THelp
 				{ paragraphs: ['WindowFrame guarda a geometria de uma janela: onde está, o tamanho mínimo, o estado (normal, maximizada, minimizada) e o gesto em andamento. Ele recebe posições do ponteiro e decide o resultado, sempre dentro dos limites.'] },
 				{ heading: 'Do ponteiro à tela', paragraphs: [`GestureUtils.windowFrame (@lotexiu/dom) liga a barra de título e as oito alças aos métodos do frame, capturando o ponteiro e limitando a uma atualização por quadro. ${help.windowBinding}`], code: `const frame = new WindowFrame({ value: { x: 80, y: 60, width: 420, height: 300 }, bounds })\n${help.windowCode}` },
 				{ heading: 'Várias janelas', paragraphs: ['WindowManager mantém a lista em ordem de empilhamento, o foco, onde abre a próxima (em cascata) e o comportamento da barra de tarefas: clicar na janela ativa a minimiza, clicar em outra a traz para frente.'] },
+				{ heading: 'Encaixar e organizar', paragraphs: ['Arraste a janela até uma borda para encaixá-la na metade da tela, até um canto para um quarto ou até o topo para maximizar; ao puxar de volta, ela retoma o tamanho anterior. O menu da barra de tarefas põe as janelas lado a lado ou em cascata.', 'Isso ainda não faz parte da biblioteca: é a classe WindowDesk desta vitrine, escrita só com a API pública do WindowManager e do WindowFrame.'] },
 			],
 		},
 		{
@@ -195,6 +196,7 @@ export function createHelpTopics({ id, name, help }: TFramework): readonly THelp
 			related: ['janelas', 'atalhos'],
 			sections: [
 				{ paragraphs: ['Há três áreas de trabalho, escolhidas no painel. O menu de contexto de uma tarefa move a janela para outra área; as janelas das outras áreas continuam funcionando, só ficam escondidas.'] },
+				{ paragraphs: ['A mesa lembra as janelas abertas: posição, tamanho, encaixe e área voltam quando a página é recarregada. O conteúdo digitado nelas não é guardado, e apps criados por você não reabrem sozinhos. Desligue em Configurações, no cartão Sessão.'] },
 				{ paragraphs: ['As notificações ficam guardadas no sino do painel. Os sons começam desligados e são ligados em Configurações.'] },
 			],
 		},
@@ -206,6 +208,7 @@ export function createHelpTopics({ id, name, help }: TFramework): readonly THelp
 			related: ['janelas', 'headless'],
 			sections: [
 				{ paragraphs: ['Janela focada: setas movem; Ctrl + setas redimensionam; Shift multiplica a distância. Controles seguem os padrões da WAI-ARIA: setas em sliders e radios, Espaço e Enter em botões e switches, Esc fecha o que estiver por cima.'] },
+				{ heading: 'Janelas', paragraphs: ['Alt + Q alterna entre as janelas da área, da mais recente para a mais antiga: segure Alt, aperte Q até a janela que quer e solte. Shift inverte e Esc desiste. Alt + W abre a visão geral de todas as áreas.', 'Alt + setas encaixa a janela ativa: esquerda e direita ocupam metade da tela, para cima maximiza (ou vira um quarto, se já estiver encaixada) e para baixo desfaz ou minimiza. Dentro de um campo de texto, essas teclas continuam sendo do campo.', 'Alt + Tab não é usado porque pertence ao sistema operacional.'] },
 			],
 		},
 	]

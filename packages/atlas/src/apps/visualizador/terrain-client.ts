@@ -1,10 +1,11 @@
 import { computeTerrainPixels } from './terrain'
 
+type TTerrainRequester = (seed: number) => Promise<Uint8ClampedArray<ArrayBuffer> | null>
 type TTerrainRequest = { readonly seed: number; readonly resolve: (pixels: Uint8ClampedArray<ArrayBuffer> | null) => void }
 
 let worker: Worker | undefined
 let running: TTerrainRequest | undefined
-let waiting: TTerrainRequest | undefined
+const waiting = new Map<TTerrainRequester, TTerrainRequest>()
 
 function finishRunning(pixels: Uint8ClampedArray<ArrayBuffer>): void {
 	const finished = running!
@@ -25,9 +26,10 @@ function createWorker(): Worker {
 }
 
 function dispatchWaiting(): void {
-	if (running !== undefined || waiting === undefined) return
-	running = waiting
-	waiting = undefined
+	const next = waiting.entries().next().value
+	if (running !== undefined || next === undefined) return
+	running = next[1]
+	waiting.delete(next[0])
 	if (typeof Worker === 'undefined') {
 		setTimeout(() => finishRunning(computeTerrainPixels(running!.seed)))
 		return
@@ -36,10 +38,12 @@ function dispatchWaiting(): void {
 	worker.postMessage(running.seed)
 }
 
-export function generateTerrain(seed: number): Promise<Uint8ClampedArray<ArrayBuffer> | null> {
-	return new Promise((resolve) => {
-		waiting?.resolve(null)
-		waiting = { seed, resolve }
-		dispatchWaiting()
-	})
+export function createTerrainRequester(): TTerrainRequester {
+	const requester: TTerrainRequester = (seed) =>
+		new Promise((resolve) => {
+			waiting.get(requester)?.resolve(null)
+			waiting.set(requester, { seed, resolve })
+			dispatchWaiting()
+		})
+	return requester
 }

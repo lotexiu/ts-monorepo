@@ -9,6 +9,7 @@ export type TAppDefinition = {
 	readonly size: { readonly width: number; readonly height: number }
 	readonly libraries: readonly string[]
 	readonly helpTopic: string
+	readonly severalWindows?: boolean
 }
 
 export type TAppWindowData = {
