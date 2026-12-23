@@ -50,7 +50,7 @@ export function createHelpTopics({ id, name, help }: TFramework): readonly THelp
 			related: ['sinais'],
 			demo: 'temas',
 			sections: [
-				{ paragraphs: ['Um ThemeStyle declara paletas, papéis (fundo, texto, destaque…), o contraste mínimo de cada par e ajustes que o usuário pode mexer. O Theme aplica modo claro ou escuro e entrega os tokens prontos.'] },
+				{ paragraphs: ['Um ThemeStyle declara paletas, papéis (fundo, texto, destaque…), o contraste mínimo de cada par e os ajustes que ele sabe atender: o vidro oferece refração, o terminal nem mostra arredondamento. O Theme aplica modo claro ou escuro e entrega os tokens prontos.'] },
 				{ heading: 'De tokens a pixels', paragraphs: ['CssVariableUtils.bind espelha os tokens em variáveis CSS na raiz do documento. Todo o CSS usa var(--accent), var(--radius)… e cada estilo só acrescenta o que é característico dele: o vidro, a grade neon, as bordas grossas.'], code: `const style = new ThemeStyle({ name, palettes, roles, adjustments, tokens })\nconst theme = new Theme({ style, mode: 'dark' })\nCssVariableUtils.bind(document.documentElement, () => theme.tokens())` },
 				{ heading: 'Criar um estilo novo', paragraphs: ['Copie uma entrada de themes/styles/definitions.ts, troque as cores e os tons, e escreva um CSS curto em themes/styles. O restante do desktop passa a usá-lo.'] },
 			],

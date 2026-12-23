@@ -1,3 +1,4 @@
+import { COMMON_ADJUSTMENTS } from '../adjustments'
 import { createDeskStyle } from '../style-factory'
 
 export const SKETCH = createDeskStyle({
@@ -8,6 +9,7 @@ export const SKETCH = createDeskStyle({
 	seed: '#d9480f',
 	neutralChroma: 0.022,
 	tones: { background: { dark: 14, light: 90 }, surface: { dark: 19, light: 97 }, raised: { dark: 25, light: 100 }, outline: { dark: 78, light: 24 }, accent: { dark: 70, light: 48 }, onBackground: { dark: 93, light: 16 }, onSurface: { dark: 93, light: 14 }, muted: { dark: 72, light: 38 } },
+	adjustments: COMMON_ADJUSTMENTS,
 	decorate: ({ color }) => ({
 		'window-bg': color('surface'),
 		'titlebar-bg': 'transparent',
@@ -32,6 +34,7 @@ export const CUTOUT = createDeskStyle({
 	seed: '#e8590c',
 	neutralChroma: 0.03,
 	tones: { background: { dark: 22, light: 86 }, surface: { dark: 24, light: 97 }, raised: { dark: 32, light: 100 }, outline: { dark: 52, light: 70 }, accent: { dark: 72, light: 52 }, onBackground: { dark: 97, light: 12 }, onSurface: { dark: 95, light: 14 }, muted: { dark: 76, light: 40 } },
+	adjustments: COMMON_ADJUSTMENTS,
 	decorate: ({ color }) => ({
 		'window-bg': color('surface'),
 		'titlebar-bg': 'transparent',

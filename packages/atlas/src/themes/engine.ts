@@ -2,6 +2,7 @@ import { Theme, ThemeStyle } from '@lotexiu/typescript'
 import { CssVariableUtils } from '@lotexiu/dom'
 import { STORAGE_KEYS } from '../core/declarations'
 import { DESK_STYLES } from './styles/definitions'
+import { readAdjustments } from './stored-adjustments'
 import type { TStyleInfo } from './types'
 
 const FIRST_STYLE = DESK_STYLES[0]
@@ -61,13 +62,7 @@ function restorePreferences(): void {
 	if (storedMode === 'light' || storedMode === 'dark') deskTheme.mode.set(storedMode)
 	const storedSeed = readStored(STORAGE_KEYS.SEED)
 	if (storedSeed !== null) chooseAccent(storedSeed)
-	const storedAdjustments = readStored(STORAGE_KEYS.ADJUSTMENTS)
-	if (storedAdjustments === null) return
-	try {
-		deskTheme.setAdjustments(JSON.parse(storedAdjustments))
-	} catch {
-		return
-	}
+	deskTheme.adjustments.set(readAdjustments(readStored(STORAGE_KEYS.ADJUSTMENTS), readStored(STORAGE_KEYS.LEGACY_ADJUSTMENTS)))
 }
 
 export function initThemeEngine(): () => void {

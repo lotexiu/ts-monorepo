@@ -1,4 +1,4 @@
-import type { TColor, TPresetRole, TPresetTones, TThemeMode } from '@lotexiu/typescript'
+import type { TAdjustmentDefinitions, TColor, TPresetRole, TPresetTones, TThemeMode } from '@lotexiu/typescript'
 
 export type TFrameProps = {
 	readonly width: number
@@ -22,6 +22,7 @@ export type TStyleSpec = {
 	readonly seed: string
 	readonly neutralChroma: number
 	readonly tones: TPresetTones
+	readonly adjustments: TAdjustmentDefinitions
 	readonly decorate: (context: TStyleContext) => Readonly<Record<string, string>>
 	readonly backdrop?: string
 	readonly frame?: string

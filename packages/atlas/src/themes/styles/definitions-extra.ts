@@ -1,3 +1,4 @@
+import { COMMON_ADJUSTMENTS, FRONT_BLUR_ONLY, ROUNDNESS, SUPPORTED_REFRACTION } from '../adjustments'
 import { createDeskStyle } from '../style-factory'
 
 export const OCEAN = createDeskStyle({
@@ -8,6 +9,7 @@ export const OCEAN = createDeskStyle({
 	seed: '#1fb5d6',
 	neutralChroma: 0.05,
 	tones: { background: { dark: 10, light: 92 }, surface: { dark: 18, light: 98 }, raised: { dark: 26, light: 100 }, outline: { dark: 40, light: 78 }, accent: { dark: 74, light: 44 }, onBackground: { dark: 96, light: 12 }, onSurface: { dark: 95, light: 12 }, muted: { dark: 74, light: 42 } },
+	adjustments: { ...ROUNDNESS, ...COMMON_ADJUSTMENTS, ...FRONT_BLUR_ONLY },
 	decorate: ({ color }) => ({
 		'window-bg': `linear-gradient(160deg, ${color('surface', 0.62)}, ${color('surface', 0.4)})`,
 		'titlebar-bg': `linear-gradient(180deg, ${color('accent', 0.35)}, ${color('accent', 0.08)})`,
@@ -31,6 +33,7 @@ export const SPACE = createDeskStyle({
 	seed: '#8aa7ff',
 	neutralChroma: 0.045,
 	tones: { background: { dark: 4, light: 90 }, surface: { dark: 9, light: 98 }, raised: { dark: 15, light: 100 }, outline: { dark: 30, light: 78 }, accent: { dark: 74, light: 46 }, onBackground: { dark: 96, light: 12 }, onSurface: { dark: 94, light: 14 }, muted: { dark: 70, light: 42 } },
+	adjustments: { ...ROUNDNESS, ...COMMON_ADJUSTMENTS, ...FRONT_BLUR_ONLY },
 	decorate: ({ color }) => ({
 		'window-bg': color('surface', 0.86),
 		'titlebar-bg': `linear-gradient(90deg, ${color('accent', 0.22)}, transparent)`,
@@ -54,6 +57,7 @@ export const SAKURA = createDeskStyle({
 	seed: '#f06292',
 	neutralChroma: 0.03,
 	tones: { background: { dark: 12, light: 96 }, surface: { dark: 18, light: 100 }, raised: { dark: 24, light: 98 }, outline: { dark: 34, light: 88 }, accent: { dark: 76, light: 48 }, onBackground: { dark: 96, light: 14 }, onSurface: { dark: 95, light: 14 }, muted: { dark: 74, light: 42 } },
+	adjustments: { ...ROUNDNESS, ...COMMON_ADJUSTMENTS, ...FRONT_BLUR_ONLY },
 	decorate: ({ color }) => ({
 		'window-bg': color('surface', 0.9),
 		'titlebar-bg': `linear-gradient(90deg, ${color('accent', 0.28)}, ${color('accent', 0.04)})`,
@@ -77,6 +81,7 @@ export const CLAY = createDeskStyle({
 	seed: '#6c8cff',
 	neutralChroma: 0.02,
 	tones: { background: { dark: 20, light: 92 }, surface: { dark: 20, light: 92 }, raised: { dark: 22, light: 94 }, outline: { dark: 26, light: 84 }, accent: { dark: 70, light: 52 }, onBackground: { dark: 92, light: 20 }, onSurface: { dark: 92, light: 18 }, muted: { dark: 66, light: 44 } },
+	adjustments: { ...ROUNDNESS, ...COMMON_ADJUSTMENTS },
 	decorate: ({ mode, color }) => {
 		const light = mode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 255, 255, 0.9)'
 		const dark = mode === 'dark' ? 'rgba(0, 0, 0, 0.55)' : 'rgba(80, 90, 120, 0.28)'
@@ -107,6 +112,7 @@ export const PIXEL = createDeskStyle({
 	seed: '#9bbc0f',
 	neutralChroma: 0.09,
 	tones: { background: { dark: 12, light: 80 }, surface: { dark: 22, light: 90 }, raised: { dark: 30, light: 95 }, outline: { dark: 60, light: 30 }, accent: { dark: 68, light: 36 }, onBackground: { dark: 86, light: 14 }, onSurface: { dark: 86, light: 12 }, muted: { dark: 64, light: 34 } },
+	adjustments: COMMON_ADJUSTMENTS,
 	decorate: ({ color }) => ({
 		'window-bg': color('surface'),
 		'titlebar-bg': color('accent'),
@@ -133,6 +139,7 @@ export const BLUEPRINT = createDeskStyle({
 	seed: '#3b82f6',
 	neutralChroma: 0.11,
 	tones: { background: { dark: 24, light: 92 }, surface: { dark: 28, light: 98 }, raised: { dark: 34, light: 100 }, outline: { dark: 70, light: 36 }, accent: { dark: 92, light: 28 }, onBackground: { dark: 96, light: 8 }, onSurface: { dark: 96, light: 8 }, muted: { dark: 82, light: 34 } },
+	adjustments: COMMON_ADJUSTMENTS,
 	decorate: ({ color }) => ({
 		'window-bg': color('surface', 0.94),
 		'titlebar-bg': 'transparent',
@@ -156,6 +163,7 @@ export const GLASS = createDeskStyle({
 	seed: '#0a84ff',
 	neutralChroma: 0.012,
 	tones: { background: { dark: 10, light: 90 }, surface: { dark: 22, light: 98 }, raised: { dark: 34, light: 100 }, outline: { dark: 60, light: 74 }, accent: { dark: 66, light: 50 }, onBackground: { dark: 98, light: 12 }, onSurface: { dark: 98, light: 12 }, muted: { dark: 80, light: 40 } },
+	adjustments: { ...ROUNDNESS, ...COMMON_ADJUSTMENTS, ...FRONT_BLUR_ONLY, ...SUPPORTED_REFRACTION },
 	decorate: ({ mode, color, roundness }) => {
 		const edge = mode === 'dark' ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.7)'
 		return {
@@ -165,7 +173,7 @@ export const GLASS = createDeskStyle({
 			'window-shadow': `inset 0 1px 0 ${edge}, 0 16px 36px rgba(0, 0, 0, 0.28)`,
 			'window-shadow-active': `inset 0 1px 0 ${edge}, inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 44px rgba(0, 0, 0, 0.38)`,
 			blur: '2px',
-			'glass-radius': `${Math.round(28 * roundness)}px`,
+			'glass-radius': `${Math.round(56 * roundness)}px`,
 			'taskbar-bg': color('surface', mode === 'dark' ? 0.32 : 0.5),
 			'card-bg': 'rgba(255, 255, 255, 0.07)',
 			'control-bg': 'rgba(255, 255, 255, 0.1)',

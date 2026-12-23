@@ -38,6 +38,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .desk-icon span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 100%; padding: 0 2px; font-size: 12px; text-align: center; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
 :is([data-style='blueprint'], [data-style='terminal'], [data-style='pixel'], [data-style='cutout']) .desk-icon span { font-size: 11px; letter-spacing: -0.03em; }
 
+html { --behind-veil: color-mix(in srgb, var(--surface) 80%, transparent); }
 .window {
 	position: absolute; left: 0; top: 0; display: flex; flex-direction: column; overflow: hidden;
 	color: var(--text); background: var(--window-bg, var(--surface));
@@ -47,8 +48,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 	animation: window-open var(--motion-duration) ease-out;
 }
 .window[data-lod='live'] { -webkit-backdrop-filter: var(--backdrop-blur); backdrop-filter: var(--backdrop-blur); }
-.window[data-lod='flat'] { background: var(--surface); }
-html .taskbar[data-lod='flat'] { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
+.window[data-lod='flat'] { background: linear-gradient(var(--behind-veil), var(--behind-veil)), var(--window-bg); }
+html .taskbar[data-lod='flat'] { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(var(--behind-veil), var(--behind-veil)), var(--taskbar-bg); }
 .window[data-active] { box-shadow: var(--window-shadow-active, var(--window-shadow)); }
 .window[data-state='maximized'] { border-radius: 0; }
 .window[data-state='minimized'] { display: none; }
@@ -265,7 +266,7 @@ p { margin: 0; }
 .browser-strip { display: flex; align-items: end; gap: 4px; padding: 6px 8px 0; min-width: 0; }
 .browser-tabs { display: flex; align-items: end; gap: 2px; min-width: 0; flex: 0 1 auto; overflow: hidden; }
 .browser-tab { position: relative; display: flex; align-items: center; flex: 0 1 200px; width: 200px; min-width: 48px; height: 34px; border-radius: 10px 10px 0 0; color: var(--muted); }
-.browser-tab:hover { background: color-mix(in srgb, var(--surface) 55%, transparent); color: var(--text); }
+.browser-tab:hover { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--text); }
 .browser-tab[data-selected] { background: var(--surface); color: var(--text); box-shadow: 0 -1px 0 var(--outline) inset, 0 0 0 var(--border-width) var(--outline); clip-path: inset(-2px -2px 0 -2px); }
 .browser-tab-button { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 100%; padding: 0 6px 0 12px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
 .browser-tab-button > svg { flex: none; }

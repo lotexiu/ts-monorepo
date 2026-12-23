@@ -33,7 +33,7 @@ Caso real: `::-webkit-scrollbar { width: 10px }` fazia o Chrome repintar a janel
 
 | Custo | O que fazer |
 |---|---|
-| `backdrop-filter` (desfoque) | É caro por janela e por área. Aplique desfoque ao vivo só nas janelas do topo e reduza sozinho quando o fps cair. |
+| `backdrop-filter` (desfoque) | É caro por janela e por área, sobretudo sem GPU. Ofereça um ajuste para limitar o desfoque às janelas da frente; as de trás continuam translúcidas, nunca opacas de repente. |
 | Filtros SVG sobre o fundo (refração) | Custo alto. Ofereça um botão para desligar. |
 | Fundos animados e efeitos em canvas | Desenhe em Worker com `OffscreenCanvas` e pause quando não estiverem visíveis. |
 | Animações que repintam (`stroke-dashoffset`, `background-position`) | Prefira animar `transform` e `opacity`. Se o efeito for intencional, aceite o custo. |

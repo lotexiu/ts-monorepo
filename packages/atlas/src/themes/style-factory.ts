@@ -1,19 +1,8 @@
-import { StylePreset } from '@lotexiu/typescript'
+import { StylePreset, ThemeStyle } from '@lotexiu/typescript'
 import type { TStyleInfo, TStyleSpec } from './types'
 
-const ADJUSTMENTS = {
-	roundness: { kind: 'range', label: 'Arredondamento', default: 1, min: 0, max: 2, step: 0.25 },
-	density: {
-		kind: 'choice',
-		label: 'Densidade',
-		default: 'comfortable',
-		options: ['compact', 'comfortable'],
-		optionLabels: { compact: 'Compacta', comfortable: 'Confortável' },
-		control: 'radio',
-	},
-	animated: { kind: 'toggle', label: 'Animações e fundo animado', default: true },
-	refraction: { kind: 'toggle', label: 'Refração e aberração cromática (vidro)', default: true },
-} as const
+const DEFAULT_ROUNDNESS = 0.5
+const PRESET_ROUNDNESS_AT_MAXIMUM = 2
 
 function createDeskStyle(spec: TStyleSpec) {
 	const info: TStyleInfo = { id: spec.id, label: spec.label, description: spec.description, inspiration: spec.inspiration, backdrop: spec.backdrop, frame: spec.frame }
@@ -24,14 +13,26 @@ function createDeskStyle(spec: TStyleSpec) {
 		surfaces: spec.neutralChroma,
 		tones: spec.tones,
 		components: info,
-		adjustments: ADJUSTMENTS,
 		tokens: ({ mode, roles, adjustments, color }) => {
-			const decorated = spec.decorate({ mode, roles, color, animated: adjustments.animated, roundness: adjustments.roundness })
+			const decorated = spec.decorate({ mode, roles, color, animated: adjustments.animated, roundness: adjustments.roundness / PRESET_ROUNDNESS_AT_MAXIMUM })
 			const blur = String(decorated.blur ?? '0px')
 			return { ...decorated, 'backdrop-blur': blur === '0px' ? 'none' : `blur(${blur})` }
 		},
 	})
-	return { style: preset.style, preset }
+	const { name, palettes, roles, components, metric, tokens } = preset.style
+	const style = new ThemeStyle({
+		name,
+		palettes,
+		roles,
+		components,
+		metric,
+		adjustments: spec.adjustments,
+		tokens: (context) => {
+			const { roundness = DEFAULT_ROUNDNESS, density = 'comfortable', animated = true } = context.adjustments as { roundness?: number; density?: 'compact' | 'comfortable'; animated?: boolean }
+			return tokens({ ...context, adjustments: { roundness: roundness * PRESET_ROUNDNESS_AT_MAXIMUM, density, animated } })
+		},
+	})
+	return { style, preset }
 }
 
 export { createDeskStyle }
