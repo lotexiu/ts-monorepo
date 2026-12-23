@@ -16,7 +16,8 @@
     "@lotexiu/br": "workspace:*",
     "@lotexiu/dom": "workspace:*",
     "@lotexiu/typescript": "workspace:*",
-    "lucide": "^1.94.0"
+    "lucide": "^1.94.0",
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
     "typescript": "~6.0.2",
