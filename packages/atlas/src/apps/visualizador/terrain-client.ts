@@ -25,17 +25,23 @@ function createWorker(): Worker {
 	return created
 }
 
+function availableWorker(): Worker | undefined {
+	if (typeof Worker === 'undefined') return undefined
+	try {
+		return (worker ??= createWorker())
+	} catch {
+		return undefined
+	}
+}
+
 function dispatchWaiting(): void {
 	const next = waiting.entries().next().value
 	if (running !== undefined || next === undefined) return
 	running = next[1]
 	waiting.delete(next[0])
-	if (typeof Worker === 'undefined') {
-		setTimeout(() => finishRunning(computeTerrainPixels(running!.seed)))
-		return
-	}
-	worker ??= createWorker()
-	worker.postMessage(running.seed)
+	const available = availableWorker()
+	if (available === undefined) setTimeout(() => finishRunning(computeTerrainPixels(running!.seed)))
+	else available.postMessage(running.seed)
 }
 
 export function createTerrainRequester(): TTerrainRequester {

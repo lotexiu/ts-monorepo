@@ -3,8 +3,15 @@ import { locked } from '../core/lock'
 import { overviewDialog } from './overview'
 import { focusWindow } from './window-element'
 
-const OWN_ARROWS_SELECTOR = 'input, textarea, select, [contenteditable], [role="combobox"], [role="listbox"]'
-const ARROWS: readonly string[] = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']
+const TEXT_SELECTOR = 'input, textarea, [contenteditable]'
+const OWN_VERTICAL_ARROWS_SELECTOR = 'select, [role="combobox"], [role="listbox"]'
+const HORIZONTAL_ARROWS: readonly string[] = ['ArrowLeft', 'ArrowRight']
+const VERTICAL_ARROWS: readonly string[] = ['ArrowUp', 'ArrowDown']
+const optionKeyTypesText = typeof navigator !== 'undefined' && navigator.userAgent.includes('Mac OS X')
+
+const cameFrom = ({ target }: KeyboardEvent, selector: string): boolean => target instanceof Element && target.closest(selector) !== null
+
+const deskIsCovered = (): boolean => locked() || [...document.querySelectorAll('[aria-modal="true"]')].some((element) => element.id !== overviewDialog.contentId)
 
 function commitSwitcher(): void {
 	const id = windowSwitcher.finish()
@@ -20,28 +27,30 @@ function handleWhileSwitching(event: KeyboardEvent): boolean {
 	return true
 }
 
+function shortcutFor(event: KeyboardEvent): (() => void) | undefined {
+	if (!event.altKey || event.ctrlKey || event.metaKey) return undefined
+	if (optionKeyTypesText && cameFrom(event, TEXT_SELECTOR)) return undefined
+	if (event.code === 'KeyW') return () => overviewDialog.toggle()
+	const whileOverviewIsClosed = (run: () => void) => () => {
+		if (!overviewDialog.value()) run()
+	}
+	if (event.code === 'KeyQ') return whileOverviewIsClosed(() => windowSwitcher.advance(event.shiftKey ? -1 : 1))
+	const isVertical = VERTICAL_ARROWS.includes(event.key)
+	if (!isVertical && !HORIZONTAL_ARROWS.includes(event.key)) return undefined
+	if (isVertical && cameFrom(event, OWN_VERTICAL_ARROWS_SELECTOR)) return undefined
+	return whileOverviewIsClosed(() => windowDesk.active()?.frame.placeByKey(event.key))
+}
+
 function handleShortcut(event: KeyboardEvent): boolean {
-	if (!event.altKey || event.ctrlKey || event.metaKey) return false
-	if (event.code === 'KeyW') {
-		overviewDialog.toggle()
-		return true
-	}
-	if (overviewDialog.value()) return false
-	if (event.code === 'KeyQ') {
-		windowSwitcher.advance(event.shiftKey ? -1 : 1)
-		return true
-	}
-	const active = windowDesk.active()
-	if (!ARROWS.includes(event.key) || active === undefined) return false
-	if (event.target instanceof Element && event.target.closest(OWN_ARROWS_SELECTOR) !== null) return false
-	active.frame.placeByKey(event.key)
+	const shortcut = shortcutFor(event)
+	if (shortcut === undefined) return false
+	if (!deskIsCovered()) shortcut()
 	return true
 }
 
 export function installWindowKeys(): () => void {
 	const handleKeyDown = (event: KeyboardEvent) => {
-		if (locked()) return
-		const handled = (windowSwitcher.open() && handleWhileSwitching(event)) || handleShortcut(event)
+		const handled = (!locked() && windowSwitcher.open() && handleWhileSwitching(event)) || handleShortcut(event)
 		if (!handled) return
 		event.preventDefault()
 		event.stopPropagation()

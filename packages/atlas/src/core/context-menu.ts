@@ -1,4 +1,8 @@
 import { signal } from '@lotexiu/typescript'
+import type { TPoint, TSize } from '@lotexiu/typescript'
+import { deskArea } from './viewport'
+
+const EDGE_GAP = 8
 
 export type TContextAction = { readonly label: string; readonly run: () => void; readonly disabled?: boolean }
 
@@ -14,4 +18,12 @@ export function openContextMenu(event: { clientX: number; clientY: number; preve
 
 export function closeContextMenu(): void {
 	contextMenu.set(undefined)
+}
+
+export function contextMenuPosition(pointer: TPoint, size: TSize): TPoint {
+	const area = deskArea()
+	return {
+		x: Math.max(area.x + EDGE_GAP, Math.min(pointer.x, area.x + area.width - size.width - EDGE_GAP)),
+		y: Math.max(area.y + EDGE_GAP, Math.min(pointer.y, area.y + area.height - size.height - EDGE_GAP)),
+	}
 }

@@ -52,6 +52,13 @@ describe('organizar', () => {
 		expect(frame.placement()).toBeUndefined()
 		expect(rectOf('first')).toEqual({ x: 0, y: 0, width: 500, height: 600 })
 	})
+	it('cascata depois de lado a lado não guarda o tamanho do mosaico', () => {
+		const { desk, open, rectOf } = context
+		open('third')
+		desk.arrange('tile')
+		desk.arrange('cascade')
+		for (const id of ['first', 'second', 'third']) expect(rectOf(id)).toMatchObject({ width: 600, height: 360 })
+	})
 	it('lado a lado não mexe em minimizadas nem nas outras áreas', () => {
 		const { desk, open, rectOf } = context
 		open('third')

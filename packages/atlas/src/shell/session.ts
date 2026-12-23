@@ -23,7 +23,7 @@ export const isDeskSnapshot = (stored: unknown): boolean => isRecord(stored) && 
 function describeStoredWindow(id: string) {
 	const { appId, instance } = parseInstanceId(id)
 	const app = APP_BY_ID.get(appId)
-	if (app === undefined || app.category === 'meus' || !Number.isInteger(instance) || instance < 1) return undefined
+	if (app === undefined || app.category === 'meus' || !Number.isInteger(instance) || instance < 1 || (instance > 1 && app.severalWindows !== true)) return undefined
 	return describeWindow(app, instance)
 }
 

@@ -61,8 +61,7 @@ export class WindowDesk<Data> {
 		const area = this.manager.bounds()
 		if (area === undefined) return
 		const windows = layout === 'tile' ? [...this.visibleHere()].sort((left, right) => left.id.localeCompare(right.id)) : this.visibleHere()
-		const homes = windows.map((managed) => managed.frame.value())
-		const rects = layout === 'tile' ? tileRects(windows.length, area) : cascadeRects(homes, area)
+		const rects = layout === 'tile' ? tileRects(windows.length, area) : cascadeRects(windows.length, area)
 		windows.forEach((managed, index) => {
 			managed.frame.place('maximized')
 			managed.frame.restore()

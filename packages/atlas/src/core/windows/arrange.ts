@@ -1,6 +1,7 @@
-import type { TRect, TSize } from '@lotexiu/typescript'
+import type { TRect } from '@lotexiu/typescript'
 
 const CASCADE_STEP = 32
+const CASCADE_SHARE = 0.6
 
 export function tileRects(count: number, area: TRect): readonly TRect[] {
 	const columns = Math.ceil(Math.sqrt(count))
@@ -14,13 +15,11 @@ export function tileRects(count: number, area: TRect): readonly TRect[] {
 	})
 }
 
-export function cascadeRects(sizes: readonly TSize[], area: TRect): readonly TRect[] {
-	return sizes.map((size, index) => {
-		const width = Math.min(size.width, area.width)
-		const height = Math.min(size.height, area.height)
-		const horizontalRoom = area.width - width
-		const verticalRoom = area.height - height
+export function cascadeRects(count: number, area: TRect): readonly TRect[] {
+	const width = Math.round(area.width * CASCADE_SHARE)
+	const height = Math.round(area.height * CASCADE_SHARE)
+	return Array.from({ length: count }, (_unused, index) => {
 		const offset = (index + 1) * CASCADE_STEP
-		return { x: area.x + (horizontalRoom === 0 ? 0 : offset % (horizontalRoom + 1)), y: area.y + (verticalRoom === 0 ? 0 : offset % (verticalRoom + 1)), width, height }
+		return { x: area.x + (offset % (area.width - width + 1)), y: area.y + (offset % (area.height - height + 1)), width, height }
 	})
 }

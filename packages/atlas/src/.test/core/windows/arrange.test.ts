@@ -15,8 +15,10 @@ describe('tileRects', () => {
 })
 
 describe('cascadeRects', () => {
-	it('mantém todas dentro da área, inclusive a que é maior que ela', () => {
-		const rects = cascadeRects([...Array.from({ length: 40 }, () => ({ width: 700, height: 500 })), { width: 5000, height: 5000 }], area)
+	it('todas do mesmo tamanho, deslocadas e dentro da área', () => {
+		const rects = cascadeRects(40, area)
+		expect(new Set(rects.map((rect) => `${rect.width} ${rect.height}`)).size).toBe(1)
+		expect(rects[1].x - rects[0].x).toBe(rects[1].y - rects[0].y)
 		for (const rect of rects) {
 			expect(rect.x).toBeGreaterThanOrEqual(area.x)
 			expect(rect.y).toBeGreaterThanOrEqual(area.y)

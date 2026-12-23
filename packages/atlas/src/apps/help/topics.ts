@@ -208,7 +208,7 @@ export function createHelpTopics({ id, name, help }: TFramework): readonly THelp
 			related: ['janelas', 'headless'],
 			sections: [
 				{ paragraphs: ['Janela focada: setas movem; Ctrl + setas redimensionam; Shift multiplica a distância. Controles seguem os padrões da WAI-ARIA: setas em sliders e radios, Espaço e Enter em botões e switches, Esc fecha o que estiver por cima.'] },
-				{ heading: 'Janelas', paragraphs: ['Alt + Q alterna entre as janelas da área, da mais recente para a mais antiga: segure Alt, aperte Q até a janela que quer e solte. Shift inverte e Esc desiste. Alt + W abre a visão geral de todas as áreas.', 'Alt + setas encaixa a janela ativa: esquerda e direita ocupam metade da tela, para cima maximiza (ou vira um quarto, se já estiver encaixada) e para baixo desfaz ou minimiza. Dentro de um campo de texto, essas teclas continuam sendo do campo.', 'Alt + Tab não é usado porque pertence ao sistema operacional.'] },
+				{ heading: 'Janelas', paragraphs: ['Alt + Q alterna entre as janelas da área, da mais recente para a mais antiga: segure Alt, aperte Q até a janela que quer e solte. Shift inverte e Esc desiste. Alt + W abre a visão geral de todas as áreas.', 'Alt + setas encaixa a janela ativa: esquerda e direita ocupam metade da tela, para cima maximiza (ou vira um quarto, se já estiver encaixada) e para baixo desfaz ou minimiza. Em listas de escolha, para cima e para baixo continuam sendo da lista. No macOS, dentro de um campo de texto, Option continua sendo do campo.', 'Alt + Tab não é usado porque pertence ao sistema operacional.'] },
 			],
 		},
 	]
