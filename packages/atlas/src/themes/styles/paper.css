@@ -1,0 +1,5 @@
+.bg-paper { position: absolute; inset: 0; background-color: var(--bg); background-image: radial-gradient(color-mix(in srgb, var(--text-on-background) 22%, transparent) 1px, transparent 1px); background-size: 22px 22px; }
+[data-style='paper'] .titlebar { border-bottom-style: dashed; font-style: italic; }
+[data-style='paper'] .window-title { font-weight: 500; }
+[data-style='paper'] h1, [data-style='paper'] h2 { font-weight: 600; }
+[data-style='paper'] .btn[data-kind='primary'] { box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 60%, black); }

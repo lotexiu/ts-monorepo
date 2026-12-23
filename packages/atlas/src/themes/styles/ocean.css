@@ -1,0 +1,8 @@
+[data-style='ocean'] .window { border-radius: calc(var(--radius) * 1.6); }
+[data-style='ocean'] .window::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 100%; pointer-events: none; opacity: 0; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.12) 45%, transparent 60%); transform: translateX(-100%); }
+[data-style='ocean'] .window[data-active]::after { opacity: 1; animation: ocean-shimmer 7s ease-in-out infinite; }
+@keyframes ocean-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+html[data-animated='false'] [data-style='ocean'] .window[data-active]::after { animation: none; opacity: 0; }
+[data-style='ocean'] .btn { border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+[data-style='ocean'] .btn[data-kind='primary'] { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 80%, white), var(--accent)); }
+[data-style='ocean'] .badge { border-radius: 999px; }

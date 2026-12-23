@@ -1,0 +1,25 @@
+{
+  "name": "@lotexiu/atlas",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Partes da vitrine Atlas que não dependem de framework, compartilhadas por react-desk, angular-desk e svelte-desk.",
+  "exports": {
+    "./*.css": "./src/*.css",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@lotexiu/br": "workspace:*",
+    "@lotexiu/dom": "workspace:*",
+    "@lotexiu/typescript": "workspace:*",
+    "lucide": "^1.94.0"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2",
+    "vitest": "^4.0.8"
+  }
+}

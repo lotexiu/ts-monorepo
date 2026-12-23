@@ -1,0 +1,7 @@
+.bg-blueprint { position: absolute; inset: 0; background-color: var(--bg); background-image: linear-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.18) 1px, transparent 1px), linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px); background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; }
+[data-mode='light'] .bg-blueprint { background-image: linear-gradient(rgba(22, 64, 140, 0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(22, 64, 140, 0.22) 1px, transparent 1px), linear-gradient(rgba(22, 64, 140, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(22, 64, 140, 0.08) 1px, transparent 1px); }
+[data-style='blueprint'] .titlebar { border-bottom: 1px dashed color-mix(in srgb, var(--text) 60%, transparent); }
+[data-style='blueprint'] .window-title { text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; }
+[data-style='blueprint'] .card, [data-style='blueprint'] .btn, [data-style='blueprint'] .field { border-style: dashed; border-radius: 2px; }
+[data-style='blueprint'] .btn[data-kind='primary'] { border-style: solid; }
+[data-style='blueprint'] .window { border-radius: 2px; }

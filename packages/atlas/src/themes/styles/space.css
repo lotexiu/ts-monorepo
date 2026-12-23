@@ -1,0 +1,7 @@
+[data-style='space'] .window-title { letter-spacing: 0.14em; text-transform: uppercase; font-size: 12px; }
+[data-style='space'] .window::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0; box-shadow: inset 0 0 48px color-mix(in srgb, var(--accent) 30%, transparent); }
+[data-style='space'] .window[data-active]::after { animation: space-pulse 5s ease-in-out infinite; }
+@keyframes space-pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+html[data-animated='false'] [data-style='space'] .window[data-active]::after { animation: none; opacity: 0.5; }
+[data-style='space'] .btn[data-kind='primary'] { box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent); }
+[data-style='space'] .card { border-color: color-mix(in srgb, var(--accent) 22%, var(--outline)); }

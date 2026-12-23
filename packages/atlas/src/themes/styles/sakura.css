@@ -1,0 +1,7 @@
+[data-style='sakura'] .window { border-radius: calc(var(--radius) * 2.2); }
+[data-style='sakura'] .titlebar { border-bottom-color: color-mix(in srgb, var(--accent) 22%, transparent); }
+[data-style='sakura'] .btn { border-radius: 999px; }
+[data-style='sakura'] .card { border-radius: calc(var(--radius) * 1.6); }
+[data-style='sakura'] .badge { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+[data-style='sakura'] .task { border-radius: 999px; }
+[data-style='sakura'] .window-button { border-radius: 50%; }

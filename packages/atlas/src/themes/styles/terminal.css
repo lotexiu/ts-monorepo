@@ -1,0 +1,10 @@
+[data-style='terminal'] body, [data-style='terminal'] button, [data-style='terminal'] input { text-transform: none; }
+[data-style='terminal'] .window { border-radius: 2px; }
+[data-style='terminal'] .window::after, [data-style='terminal'] .desk::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 5; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0, rgba(0, 0, 0, 0.18) 1px, transparent 1px, transparent 3px); }
+[data-style='terminal'] .desk::after { position: fixed; z-index: 999999; opacity: 0.5; }
+[data-style='terminal'] .titlebar { text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
+[data-style='terminal'] .window-title::before { content: '> '; color: var(--accent); }
+[data-style='terminal'] .window-body, [data-style='terminal'] .titlebar { text-shadow: 0 0 6px color-mix(in srgb, var(--accent) 55%, transparent); }
+[data-style='terminal'] .btn { border-radius: 0; text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; }
+[data-style='terminal'] .btn:hover { background: var(--accent); color: var(--on-accent); }
+[data-style='terminal'] .card, [data-style='terminal'] .field, [data-style='terminal'] .listbox { border-radius: 0; border-style: dashed; }

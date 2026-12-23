@@ -1,0 +1,41 @@
+import { desk } from './desk'
+import { notificationShown } from './notifications'
+import { isBoolean, persistedSignal } from './persisted'
+
+export const soundsEnabled = persistedSignal('atlas.sounds', false, isBoolean)
+
+const NOTE_SECONDS = 0.09
+const LOUDNESS = 0.08
+
+let context: AudioContext | null = null
+
+function play(frequencies: readonly number[]): void {
+	if (!soundsEnabled()) return
+	context ??= new AudioContext()
+	void context.resume()
+	frequencies.forEach((frequency, index) => {
+		const start = context!.currentTime + index * NOTE_SECONDS
+		const tone = context!.createOscillator()
+		const volume = context!.createGain()
+		tone.type = 'triangle'
+		tone.frequency.value = frequency
+		volume.gain.setValueAtTime(LOUDNESS, start)
+		volume.gain.exponentialRampToValueAtTime(0.001, start + NOTE_SECONDS * 2)
+		tone.connect(volume).connect(context!.destination)
+		tone.start(start)
+		tone.stop(start + NOTE_SECONDS * 2)
+	})
+}
+
+export function installSounds(): () => void {
+	let openWindows = desk.windows().length
+	const stops = [
+		desk.windows.subscribe(() => {
+			const count = desk.windows().length
+			if (count !== openWindows) play(count > openWindows ? [440, 660] : [660, 440])
+			openWindows = count
+		}),
+		notificationShown.subscribe(() => play([880, 1175, 1568])),
+	]
+	return () => stops.forEach((stop) => stop())
+}
