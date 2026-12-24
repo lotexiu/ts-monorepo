@@ -1,3 +1,4 @@
+import '../core/pending-reset'
 import { Theme, ThemeStyle } from '@lotexiu/typescript'
 import type { TThemeMode } from '@lotexiu/typescript'
 import { CssVariableUtils } from '@lotexiu/dom'

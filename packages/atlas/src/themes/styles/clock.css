@@ -1,0 +1,21 @@
+[data-style='clock'] .window[data-framed], [data-style='clock'] .window[data-framed][data-lod], [data-style='clock'] .window[data-framed][data-active] { padding: 14px; border: 0; border-radius: 0; background: transparent; box-shadow: none; filter: drop-shadow(0 16px 24px rgba(20, 2, 0, 0.45)); }
+[data-style='clock'] .window-frame-art { overflow: visible; }
+[data-style='clock'] .window[data-framed]:not([data-active]) .window-frame-art { opacity: 0.84; }
+[data-style='clock'] .clock-gear { transition: rotate 1.4s cubic-bezier(0.3, 1.4, 0.5, 1); }
+[data-style='clock'] .window[data-active] .clock-gear { rotate: 108deg; }
+[data-style='clock'] .clock-shard { transition: translate 0.9s cubic-bezier(0.2, 1.2, 0.4, 1); }
+[data-style='clock'] .window:not([data-active]) .clock-shard:nth-of-type(odd) { translate: 5px -5px; }
+[data-style='clock'] .window:not([data-active]) .clock-shard:nth-of-type(even) { translate: 7px -2px; }
+[data-style='clock'] .titlebar { border-bottom: 0; padding: 0 12px 0 16px; }
+[data-style='clock'] .titlebar::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent) 18%, var(--accent) 60%, transparent); }
+[data-style='clock'] .window-title { font-family: 'Cinzel', 'Trajan Pro', 'Palatino Linotype', Georgia, serif; font-weight: 700; font-size: 14px; letter-spacing: 0.08em; }
+[data-style='clock'] h1, [data-style='clock'] h2 { font-family: 'Cinzel', 'Trajan Pro', 'Palatino Linotype', Georgia, serif; }
+[data-style='clock'] h1 { letter-spacing: 0.06em; color: var(--accent); }
+[data-style='clock'] h2 { letter-spacing: 0.03em; }
+[data-style='clock'] .btn { font-weight: 600; }
+[data-style='clock'] .btn[data-kind='primary'], [data-style='clock'] .start-button { background: linear-gradient(135deg, var(--gold-end), var(--gold-middle) 46%, var(--gold-end)); color: #220d02; border-color: var(--gold-start); box-shadow: 0 0 14px var(--clock-flame), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+[data-style='clock'] .card { border-color: color-mix(in srgb, var(--accent) 38%, transparent); box-shadow: inset 0 0 26px color-mix(in srgb, var(--accent) 6%, transparent); }
+[data-style='clock'] .badge { border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+[data-style='clock'] .task[data-active] { border-color: transparent; box-shadow: inset 0 -2px 0 var(--accent), 0 0 14px var(--clock-flame); }
+[data-style='clock'] .taskbar { border-image: var(--gold-line) 1; }
+[data-style='clock'] .window-button { border-radius: 50%; }

@@ -1,5 +1,6 @@
 import { windowDesk, windowSwitcher } from '../core/desk'
 import { locked } from '../system/phase'
+import { handleGestureKey } from './keyboard-gesture'
 import { overviewDialog } from './overview'
 import { focusWindow } from './window-element'
 
@@ -51,7 +52,7 @@ function handleShortcut(event: KeyboardEvent): boolean {
 
 export function installWindowKeys(): () => void {
 	const handleKeyDown = (event: KeyboardEvent) => {
-		const handled = (!locked() && windowSwitcher.open() && handleWhileSwitching(event)) || handleShortcut(event)
+		const handled = (!locked() && handleGestureKey(event)) || (!locked() && windowSwitcher.open() && handleWhileSwitching(event)) || handleShortcut(event)
 		if (!handled) return
 		event.preventDefault()
 		event.stopPropagation()

@@ -1,3 +1,4 @@
+import '../core/pending-reset'
 import { computed, signal } from '@lotexiu/typescript'
 import { isBoolean, persistedSignal } from '../core/persisted'
 import { hasPassword } from './account'

@@ -1,48 +1,24 @@
-import { FunctionUtils, signal } from '@lotexiu/typescript'
+import './pending-reset'
+import { storedSignal } from '@lotexiu/typescript'
+import { StorageUtils } from '@lotexiu/dom'
 
-const WRITE_DELAY = 300
+const hasStorage = typeof window !== 'undefined' && typeof localStorage !== 'undefined'
 
-const pendingWrites = new Set<() => void>()
-
-const flushWrites = () => pendingWrites.forEach((flush) => flush())
-
-if (typeof window !== 'undefined') {
-	window.addEventListener('pagehide', flushWrites)
-	document.addEventListener('visibilitychange', () => {
-		if (document.visibilityState === 'hidden') flushWrites()
-	})
-}
+const ownStorage = hasStorage ? StorageUtils.observed(localStorage, { followTabs: false }) : undefined
+const sharedStorage = hasStorage ? StorageUtils.observed(localStorage) : undefined
 
 export type TPersistedOptions = { readonly followOtherTabs?: boolean }
 
+const kept = new Set<{ readonly forget: () => void }>()
+
 export function persistedSignal<Value>(key: string, initial: Value, accept: (stored: unknown) => boolean, { followOtherTabs = false }: TPersistedOptions = {}) {
-	const state = signal<Value>(read(key, initial, accept))
-	const write = FunctionUtils.debounce(() => {
-		try {
-			localStorage.setItem(key, JSON.stringify(state()))
-		} catch {
-			return
-		}
-	}, WRITE_DELAY)
-	pendingWrites.add(write.flush)
-	state.subscribe(() => write())
-	if (followOtherTabs && typeof window !== 'undefined') {
-		window.addEventListener('storage', (event) => {
-			if (event.key === key) state.set(read(key, initial, accept))
-		})
-	}
+	const state = storedSignal<Value>(key, initial, { accept, storage: followOtherTabs ? sharedStorage : ownStorage })
+	kept.add(state)
 	return state
 }
 
-function read<Value>(key: string, initial: Value, accept: (stored: unknown) => boolean): Value {
-	try {
-		const stored = localStorage.getItem(key)
-		if (stored === null) return initial
-		const parsed: unknown = JSON.parse(stored)
-		return accept(parsed) ? (parsed as Value) : initial
-	} catch {
-		return initial
-	}
+export function forgetPersisted(): void {
+	kept.forEach((state) => state.forget())
 }
 
 export const isBoolean = (stored: unknown): boolean => typeof stored === 'boolean'

@@ -1,35 +1,67 @@
 import { Random } from '@lotexiu/typescript'
 import type { TCanvasProgram } from '@lotexiu/dom'
-import { isLightMode } from './mode'
+import { byMode, clamp, painted } from './surface'
+import type { TSceneMode } from './surface'
 
 const GLYPHS = 'ｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ0123456789ABCDEF<>/\\{}[]=+*'
 const CELL = 16
-const DROP_ROWS_PER_SECOND = 24
+const SHEET_SCALE = 2
+const SHADES = 12
+const SPEED = { SLOWEST: 11, FASTEST: 26 } as const
+const TRAIL = { SHORTEST: 14, LONGEST: 34 } as const
+const CHANGES_PER_SECOND = 5
 const PALETTES = {
-	dark: { fade: 'rgba(0, 8, 2, 0.12)', head: '#d9ffe0', trail: '#27d65a' },
-	light: { fade: 'rgba(234, 245, 236, 0.16)', head: '#03401a', trail: '#13893c' },
+	dark: { back: '#010903', head: '#d9ffe0', trail: '#27d65a', glow: 'rgba(80, 255, 130, 0.5)' },
+	light: { back: '#eaf5ec', head: '#03401a', trail: '#13893c', glow: 'rgba(20, 140, 60, 0.18)' },
+}
+
+type TDrop = { head: number; speed: number; trail: number }
+
+const glyphSheet = (mode: TSceneMode) => {
+	const palette = PALETTES[mode]
+	return painted(GLYPHS.length * CELL * SHEET_SCALE, (SHADES + 1) * CELL * SHEET_SCALE, (context) => {
+		context.scale(SHEET_SCALE, SHEET_SCALE)
+		context.font = `${CELL - 1}px monospace`
+		context.textBaseline = 'middle'
+		context.textAlign = 'center'
+		for (let shade = 0; shade <= SHADES; shade++) {
+			const isHead = shade === SHADES
+			context.globalAlpha = isHead ? 1 : ((shade + 1) / SHADES) ** 1.5 * 0.9
+			context.fillStyle = isHead ? palette.head : palette.trail
+			context.shadowColor = palette.glow
+			context.shadowBlur = isHead ? CELL : 0
+			for (let index = 0; index < GLYPHS.length; index++) context.fillText(GLYPHS[index], (index + 0.5) * CELL, (shade + 0.5) * CELL)
+		}
+	})
 }
 
 export const terminal: TCanvasProgram = {
-	framesPerSecond: 30,
-	keepsPreviousFrame: true,
-	create: () => {
+	create: ({ width, height }) => {
 		const random = new Random(21)
-		const drops: number[] = []
+		const columns = Math.ceil(width / CELL)
+		const rows = Math.ceil(height / CELL) + 1
+		const glyphs = Uint8Array.from({ length: columns * rows }, () => random.int(0, GLYPHS.length - 1))
+		const renew = (drop: TDrop, head: number): TDrop => Object.assign(drop, { head, speed: random.range(SPEED.SLOWEST, SPEED.FASTEST), trail: random.range(TRAIL.SHORTEST, TRAIL.LONGEST) })
+		const drops = Array.from({ length: columns }, () => renew({ head: 0, speed: 0, trail: 0 }, random.range(-rows, rows)))
+		const sheet = byMode((mode) => ({ glyphs: glyphSheet(mode), back: PALETTES[mode].back }))
+		const side = CELL * SHEET_SCALE
+		let owedChanges = 0
 		return {
-			frame: ({ context, width, height, deltaSeconds, settings }) => {
-				const palette = isLightMode(settings) ? PALETTES.light : PALETTES.dark
-				const columns = Math.ceil(width / CELL)
-				while (drops.length < columns) drops.push(random.int(-40, 0))
-				context.fillStyle = palette.fade
+			frame: ({ context, deltaSeconds, settings }) => {
+				const scene = sheet(settings)
+				context.fillStyle = scene.back
 				context.fillRect(0, 0, width, height)
-				context.font = `${CELL}px monospace`
-				for (let column = 0; column < columns; column += 1) {
-					const glyph = GLYPHS[random.int(0, GLYPHS.length - 1)]
-					context.fillStyle = Math.floor(drops[column]) % 7 === 0 ? palette.head : palette.trail
-					context.fillText(glyph, column * CELL, drops[column] * CELL)
-					drops[column] = drops[column] * CELL > height && random.chance(0.03) ? 0 : drops[column] + DROP_ROWS_PER_SECOND * deltaSeconds
-				}
+				owedChanges += columns * CHANGES_PER_SECOND * deltaSeconds
+				for (; owedChanges >= 1; owedChanges--) glyphs[random.int(0, glyphs.length - 1)] = random.int(0, GLYPHS.length - 1)
+				drops.forEach((drop, column) => {
+					drop.head += drop.speed * deltaSeconds
+					if (drop.head - drop.trail > rows) renew(drop, random.range(-rows * 0.5, 0))
+					const lead = Math.floor(drop.head)
+					for (let row = Math.max(0, Math.ceil(drop.head - drop.trail)); row <= Math.min(rows - 1, lead); row++) {
+						const shade = row === lead ? SHADES : Math.floor(clamp(1 - (drop.head - row) / drop.trail, 0, 0.999) * SHADES)
+						context.drawImage(scene.glyphs, glyphs[row * columns + column] * side, shade * side, side, side, column * CELL, row * CELL, CELL, CELL)
+					}
+				})
 			},
 		}
 	},

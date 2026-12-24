@@ -1,3 +1,4 @@
+import '../core/pending-reset'
 import { signal } from '@lotexiu/typescript'
 import { STORAGE_KEYS } from '../core/declarations'
 import { EFFECT_BY_ID, EFFECTS } from './definitions'

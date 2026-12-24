@@ -1,7 +1,6 @@
-import { computed, signal } from '@lotexiu/typescript'
+import { computed, LoadGovernor, signal } from '@lotexiu/typescript'
 import type { TCanvasPace } from '@lotexiu/dom'
 import { windowDesk } from '../core/desk'
-import { LoadGovernor } from '../core/load-governor'
 import { isBetween, isBoolean, isOneOf, persistedSignal } from '../core/persisted'
 import { threads } from '../core/threads'
 import { systemPhase } from '../system/phase'
@@ -19,11 +18,11 @@ const HIDDEN_PHASES: readonly TSystemPhase[] = ['off', 'suspended', 'starting']
 export const backdropFrames = persistedSignal<number>('atlas.backdrop.frames', BACKDROP_FRAMES.DEFAULT, isBetween(BACKDROP_FRAMES.MINIMUM, BACKDROP_FRAMES.MAXIMUM))
 export const backdropResolution = persistedSignal<number>('atlas.backdrop.resolution', 1, isBetween(BACKDROP_RESOLUTION.MINIMUM, BACKDROP_RESOLUTION.MAXIMUM))
 export const backdropAdapts = persistedSignal('atlas.backdrop.adapts', true, isBoolean)
-export const backdropWhenCovered = persistedSignal<string | undefined>('atlas.backdrop.covered', 'slow', isOneOf(BACKDROP_BEHAVIORS))
+export const backdropWhenCovered = persistedSignal<string | undefined>('atlas.backdrop.covered', 'keep', isOneOf(BACKDROP_BEHAVIORS))
 export const backdropWhenAway = persistedSignal<string | undefined>('atlas.backdrop.away', 'keep', isOneOf(BACKDROP_BEHAVIORS))
 
 const pageIsActive = signal(true)
-const governor = new LoadGovernor(1)
+const governor = new LoadGovernor({ maximum: 1 })
 
 const isCovered = computed(() => windowDesk.visibleHere().some((managed) => managed.frame.state() === 'maximized'))
 

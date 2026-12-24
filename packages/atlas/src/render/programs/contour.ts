@@ -1,13 +1,12 @@
-import { EasingUtils, ValueNoise } from '@lotexiu/typescript'
+import { EasingUtils, FrameUtils, ValueNoise } from '@lotexiu/typescript'
 import type { TPoint } from '@lotexiu/typescript'
 import type { TCanvasContext, TCanvasProgram } from '@lotexiu/dom'
 import { byMode, clamp, createSurface, mix } from './surface'
 
 const CELL_PIXELS = 15
 const FINE_PIXELS = CELL_PIXELS / 2
-const CALM_REFRESH_SECONDS = 1 / 15
-const BUSY_REFRESH_SECONDS = 1 / 30
-const STILL_DISTANCE = 0.4
+const TERRAIN_SHARE_OF_TIME = 0.35
+const MILLISECONDS_PER_SECOND = 1000
 const LEVELS = 15
 const BASE_LEVEL = 0.2
 const LEVEL_STEP = 0.66 / LEVELS
@@ -52,6 +51,7 @@ export const contour: TCanvasProgram = {
 		const fineHeights = new Float32Array(fineColumns * fineRows)
 		const terrain = createSurface(width, height)
 		let refreshedAt = -Infinity
+		let terrainSeconds = 0
 		let refreshedPalette: unknown
 		const relief = createSurface(columns, rows)
 		const reliefImage = relief.context.createImageData(columns, rows)
@@ -223,15 +223,15 @@ export const contour: TCanvasProgram = {
 					hill.y += (pointer.y - hill.y) * follow
 				}
 				const target = pointer === undefined || !animated ? 0 : 1
-				const distance = pointer === undefined ? 0 : Math.hypot(pointer.x - hill.x, pointer.y - hill.y)
 				hill.strength += (target - hill.strength) * follow
 				pulses.forEach((pulse) => (pulse.age += deltaSeconds))
 				while (pulses.length > 0 && pulses[0].age > 2) pulses.shift()
-				const isBusy = pulses.length > 0 || Math.abs(target - hill.strength) > 0.02 || distance > STILL_DISTANCE
-				if (refreshedPalette !== palette || !animated || seconds - refreshedAt >= (isBusy ? BUSY_REFRESH_SECONDS : CALM_REFRESH_SECONDS)) {
+				if (refreshedPalette !== palette || !animated || seconds - refreshedAt >= terrainSeconds / TERRAIN_SHARE_OF_TIME) {
 					refreshedAt = seconds
 					refreshedPalette = palette
+					const start = FrameUtils.now()
 					drawTerrain(terrain.context, palette, seconds)
+					terrainSeconds = mix(terrainSeconds, (FrameUtils.now() - start) / MILLISECONDS_PER_SECOND, 0.2)
 				}
 				context.drawImage(terrain.canvas, 0, 0, width, height)
 				const progress = animated ? EasingUtils.easeInOut(clamp((seconds % HIKE_SECONDS) / (HIKE_SECONDS * 0.86))) : 0.7

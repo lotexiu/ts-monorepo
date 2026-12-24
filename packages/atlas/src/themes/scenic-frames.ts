@@ -6,6 +6,10 @@ const DECO_LINE_GAP = 5
 const INK_INSET = 6
 const INK_SPACING = 14
 const GLASS_BORDER = 13
+const CLOCK_INSET = 9
+const CLOCK_BAND = 6
+const CLOCK_LONGEST_PIECE = 190
+const CLOCK_FRAGMENTS = 9
 const GLASS_INSET = 2
 const GLASS_COLORS = ['#b81f38', '#1b4db4', '#d99a1c', '#128258', '#6f2aa0', '#1488ae', '#cf5f1e']
 const LEAD = '#17171d'
@@ -27,6 +31,46 @@ export function decoFrameMarkup(width: number, height: number, seed: string): st
 	const gradient = `deco-${seed.replace(/[^\w-]/g, '-')}`
 	const fan = [6, 11, 16].map((radius) => `<path d="M${width / 2 - radius} ${DECO_INSET + 1}A${radius} ${radius * 0.62} 0 0 0 ${width / 2 + radius} ${DECO_INSET + 1}" />`).join('')
 	return `<svg class="window-frame-art" width="${width}" height="${height}" aria-hidden="true"><defs><linearGradient id="${gradient}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--gold-start)" /><stop offset="0.3" stop-color="var(--gold-middle)" /><stop offset="0.55" stop-color="var(--gold-end)" /><stop offset="0.8" stop-color="var(--gold-middle)" /><stop offset="1" stop-color="var(--gold-start)" /></linearGradient></defs><path d="${steppedPath(width, height, DECO_INSET, DECO_STEP)}" fill="var(--surface)" stroke="url(#${gradient})" stroke-width="2.4" /><g fill="none" stroke="url(#${gradient})" stroke-width="1"><path d="${steppedPath(width, height, DECO_INSET + DECO_LINE_GAP, DECO_STEP - 1)}" />${fan}</g></svg>`
+}
+
+function gearMarkup(centerX: number, centerY: number, radius: number, teeth: number, fill: string): string {
+	const step = (Math.PI * 2) / teeth
+	const points = Array.from({ length: teeth }, (_unused, tooth) => [[-0.27, 0.8], [-0.16, 1], [0.16, 1], [0.27, 0.8]].map(([offset, distance]) => `${rounded(Math.cos((tooth + offset) * step) * radius * distance)} ${rounded(Math.sin((tooth + offset) * step) * radius * distance)}`).join('L')).join('L')
+	const hole = radius * 0.42
+	return `<g transform="translate(${rounded(centerX)} ${rounded(centerY)})"><path class="clock-gear" d="M${points}ZM${hole} 0A${hole} ${hole} 0 1 0 ${-hole} 0A${hole} ${hole} 0 1 0 ${hole} 0Z" fill="${fill}" fill-rule="evenodd" stroke="var(--gold-start)" stroke-width="0.8" /></g>`
+}
+
+export function clockFrameMarkup(width: number, height: number, seed: string): string {
+	const random = new Random(seed)
+	const gradient = `clock-${seed.replace(/[^\w-]/g, '-')}`
+	const fill = `url(#${gradient})`
+	const inner = CLOCK_INSET + CLOCK_BAND
+	const [right, bottom] = [width - CLOCK_INSET, height - CLOCK_INSET]
+	const sides = [
+		{ length: width - CLOCK_INSET * 2, brokenEnd: true, place: (along: number, depth: number) => `${rounded(CLOCK_INSET + along)} ${rounded(CLOCK_INSET + depth)}` },
+		{ length: height - CLOCK_INSET * 2, brokenStart: true, place: (along: number, depth: number) => `${rounded(right - depth)} ${rounded(CLOCK_INSET + along)}` },
+		{ length: width - CLOCK_INSET * 2, place: (along: number, depth: number) => `${rounded(right - along)} ${rounded(bottom - depth)}` },
+		{ length: height - CLOCK_INSET * 2, place: (along: number, depth: number) => `${rounded(CLOCK_INSET + depth)} ${rounded(bottom - along)}` },
+	]
+	const bands = sides.flatMap(({ length, place, brokenEnd, brokenStart }) => {
+		const missing = Math.min(46, length * 0.16)
+		const [start, end] = [brokenStart === true ? missing : 0, length - (brokenEnd === true ? missing : 0)]
+		const count = Math.max(1, Math.round((end - start) / CLOCK_LONGEST_PIECE))
+		const cuts = Array.from({ length: count + 1 }, (_unused, index) => start + ((end - start) * (index + (index === 0 || index === count ? 0 : random.range(-0.22, 0.22)))) / count)
+		return cuts.slice(1).map((cut, index) => {
+			const [before, lean, slant] = [cuts[index], random.range(-4, 4), random.range(-4, 4)]
+			const gap = 1.4
+			return `<path d="M${place(before + gap + lean, 0)}L${place(cut - gap + slant, 0)}L${place(cut - gap - slant * 0.4, CLOCK_BAND * 0.5)}L${place(cut - gap + slant * 0.7, CLOCK_BAND)}L${place(before + gap - lean, CLOCK_BAND)}Z" fill="${fill}" stroke="var(--gold-start)" stroke-width="0.7" />`
+		})
+	})
+	const fragments = Array.from({ length: CLOCK_FRAGMENTS }, () => {
+		const along = random.range(-44, 0)
+		const [x, y] = random.chance() ? [right + along, CLOCK_INSET + random.range(-6, 3)] : [right + random.range(-3, 6), CLOCK_INSET - along]
+		const size = random.range(1.8, 4.6)
+		const corners = [[-1, -0.5], [0.3, -0.8], [1, 0.4], [-0.2, 0.8]].map(([cornerX, cornerY]) => `${rounded(x + cornerX * size * random.range(0.7, 1.2))} ${rounded(y + cornerY * size)}`)
+		return `<path class="clock-shard" d="M${corners.join('L')}Z" fill="${fill}" />`
+	})
+	return `<svg class="window-frame-art" width="${width}" height="${height}" aria-hidden="true"><defs><linearGradient id="${gradient}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="220" y2="160" spreadMethod="reflect"><stop offset="0" stop-color="var(--gold-end)" /><stop offset="0.45" stop-color="var(--gold-middle)" /><stop offset="1" stop-color="var(--gold-start)" /></linearGradient></defs><rect x="${inner - 2}" y="${inner - 2}" width="${Math.max(0, width - inner * 2 + 4)}" height="${Math.max(0, height - inner * 2 + 4)}" fill="var(--surface)" />${bands.join('')}${fragments.join('')}${gearMarkup(CLOCK_INSET + 3, CLOCK_INSET + 3, 9, 10, fill)}${gearMarkup(CLOCK_INSET + 3, bottom - 3, 7, 8, fill)}${gearMarkup(right - 3, bottom - 3, 9, 10, fill)}</svg>`
 }
 
 type TBrushPoint = { readonly x: number; readonly y: number }

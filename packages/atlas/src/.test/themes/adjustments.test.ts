@@ -27,7 +27,7 @@ describe('ajustes por estilo', () => {
 
 	it('não oferece arredondamento onde os cantos são fixos', () => {
 		const fixed = styles.filter((style) => !('roundness' in style.adjustments)).map((style) => style.name)
-		expect(fixed.sort()).toEqual(['blueprint', 'contour', 'cutout', 'deco', 'ink', 'pixel', 'retro', 'sketch', 'stained', 'terminal'])
+		expect(fixed.sort()).toEqual(['blueprint', 'clock', 'contour', 'cutout', 'deco', 'ink', 'pixel', 'retro', 'sketch', 'stained', 'terminal'])
 	})
 
 	it('atinge o contraste pedido em todos os estilos e modos', () => {

@@ -1,9 +1,12 @@
-import { computed, Dialog, LayerStack, signal, StringUtils } from '@lotexiu/typescript'
+import { computed, Dialog, Keymap, KeymapUtils, LayerStack, signal, StringUtils } from '@lotexiu/typescript'
+import type { TKeymapProblem } from '@lotexiu/typescript'
 import { APP_BY_ID } from '../apps/registry'
-import { bindingOf, combinationOf, isCustomBinding, keyLabels, partsOf, setBinding } from '../core/key-bindings'
+import { customBindings, keyLabels, STANDARD_KEYS } from '../core/key-bindings'
 import { desk, windowDesk, windowSwitcher, WORKSPACES } from '../core/desk'
 import { locked } from '../system/phase'
 import { openAppById } from './actions'
+import { startKeyboardGesture } from './keyboard-gesture'
+import type { TKeyboardGesture } from './keyboard-gesture'
 import { launcherDialog, openLauncher } from './launcher'
 import { overviewDialog } from './overview'
 import { POWER_ACTIONS, SYSTEM_ACTIONS } from './system-actions'
@@ -20,7 +23,6 @@ export type TKeyGroup = { readonly title: string; readonly rows: readonly TKeyRo
 
 const TEXT_SELECTOR = 'input, textarea, [contenteditable]'
 const optionKeyTypesText = typeof navigator !== 'undefined' && navigator.userAgent.includes('Mac OS X')
-const FUNCTION_KEY = /^F\d{1,2}$/
 const BROWSER_COMBINATIONS: readonly string[] = ['Ctrl T', 'Ctrl N', 'Ctrl W', 'Ctrl Shift T', 'Ctrl Shift N', 'Ctrl Shift W', 'Ctrl Tab', 'Ctrl Shift Tab', 'Alt F4', 'Alt Tab', 'Alt Shift Tab', 'Ctrl R', 'F5', 'F11', 'F12']
 const EDITING_COMBINATIONS: readonly string[] = ['Ctrl A', 'Ctrl C', 'Ctrl V', 'Ctrl X', 'Ctrl Z', 'Ctrl Y', 'Ctrl Shift Z', 'Ctrl ArrowLeft', 'Ctrl ArrowRight', 'Ctrl ArrowUp', 'Ctrl ArrowDown', 'Ctrl Backspace', 'Ctrl Delete']
 
@@ -63,6 +65,8 @@ const ACTION_GROUPS: readonly TKeyActionGroup[] = [
 		title: 'Janelas e áreas',
 		actions: [
 			...fromSystem((id) => WINDOW_ACTION_IDS.includes(id)),
+			{ id: 'move-window', title: 'Mover a janela com as setas', run: () => startOnActive('move') },
+			{ id: 'resize-window', title: 'Redimensionar a janela com as setas', run: () => startOnActive('resize') },
 			{ id: 'close-window', title: 'Fechar a janela ativa', run: closeActiveWindow },
 			...WORKSPACES.map((workspace) => ({ id: `workspace-${workspace}`, title: `Ir para a área ${workspace}`, run: () => windowDesk.workspace.set(workspace) })),
 		],
@@ -78,8 +82,6 @@ const FIXED_GROUPS: readonly TFixedGroup[] = [
 			['Encaixar na metade esquerda ou direita', 'Alt ArrowLeft', 'Alt ArrowRight'],
 			['Maximizar, ou subir para um quarto', 'Alt ArrowUp'],
 			['Desfazer o encaixe ou minimizar', 'Alt ArrowDown'],
-			['Mover, com o foco na janela', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'],
-			['Redimensionar, com o foco na janela', 'Ctrl ArrowLeft', 'Ctrl ArrowRight', 'Ctrl ArrowUp', 'Ctrl ArrowDown'],
 			['Mudar o lugar do botão na barra de tarefas', 'Alt Shift ArrowLeft', 'Alt Shift ArrowRight'],
 			['Fechar menu, diálogo ou lista', 'Escape'],
 		],
@@ -110,7 +112,8 @@ const FIXED_GROUPS: readonly TFixedGroup[] = [
 	{
 		title: 'Imagens',
 		rows: [
-			['Imagem anterior ou próxima', 'PageUp', 'PageDown'],
+			['Imagem anterior ou próxima', 'ArrowLeft', 'ArrowRight'],
+			['O mesmo, com a imagem ampliada', 'PageUp', 'PageDown'],
 			['Girar para um lado ou para o outro', 'R', 'Shift R'],
 			['Mandar para a lixeira', 'Delete'],
 		],
@@ -129,9 +132,17 @@ const FIXED_GROUPS: readonly TFixedGroup[] = [
 
 const ACTIONS: readonly TKeyAction[] = ACTION_GROUPS.flatMap((group) => group.actions)
 
-const fixedOwnerOf = (combination: string): string | undefined => FIXED_GROUPS[0].rows.find(([, ...combinations]) => combinations.includes(combination))?.[0]
+const ACTION_BY_ID = new Map(ACTIONS.map((action) => [action.id, action]))
 
-const actionBoundTo = (combination: string): TKeyAction | undefined => ACTIONS.find((action) => bindingOf(action.id) === combination)
+const fixedOwnerOf = (combination: string): string | undefined => FIXED_GROUPS[0].rows.find(([, ...combinations]) => combinations.some((fixed) => KeymapUtils.normalize(fixed) === combination))?.[0]
+
+const keymap = new Keymap<string>({
+	actions: Object.fromEntries(ACTIONS.map((action) => [action.id, { keys: STANDARD_KEYS[action.id], run: () => perform(action) }])),
+	bindings: customBindings,
+	reserved: [...BROWSER_COMBINATIONS, ...EDITING_COMBINATIONS],
+})
+
+export const restoreKeys = (): void => keymap.restore()
 
 const plain = (text: string): string => StringUtils.noAccent(text).toLowerCase()
 
@@ -140,7 +151,7 @@ const searchTextOf = (group: string, row: TKeyRow): string => plain(`${group} ${
 const allGroups = computed<readonly TKeyGroup[]>(() => [
 	...ACTION_GROUPS.map((group) => ({
 		title: group.title,
-		rows: group.actions.map((action): TKeyRow => ({ id: action.id, title: action.title, combinations: bindingOf(action.id) === '' ? [] : [keyLabels(bindingOf(action.id))], editable: true, changed: isCustomBinding(action.id) })),
+		rows: group.actions.map((action): TKeyRow => ({ id: action.id, title: action.title, combinations: keymap.combinationOf(action.id) === '' ? [] : [keyLabels(keymap.combinationOf(action.id))], editable: true, changed: keymap.isChanged(action.id) })),
 	})),
 	...FIXED_GROUPS.map((group) => ({
 		title: group.title,
@@ -170,25 +181,32 @@ export function leaveKeysGuide(): void {
 	keyQuery.set('')
 }
 
-export function problemWith(actionId: string, combination: string): string | undefined {
-	const parts = partsOf(combination)
-	if (BROWSER_COMBINATIONS.includes(combination)) return 'O navegador ou o sistema fica com essa combinação. Tente outra.'
-	if (EDITING_COMBINATIONS.includes(combination)) return 'Essa combinação serve para editar texto. Tente outra.'
-	if (!parts.includes('Ctrl') && !parts.includes('Alt') && !FUNCTION_KEY.test(combination)) return 'Junte Ctrl ou Alt, ou use uma tecla de função.'
-	const owner = ACTIONS.find((action) => action.id !== actionId && bindingOf(action.id) === combination)?.title ?? fixedOwnerOf(combination)
-	return owner === undefined ? undefined : `Já é usada em “${owner}”. Tente outra.`
+function describeProblem(problem: TKeymapProblem<string>, combination: string): string {
+	if (problem.reason === 'taken') return `Já é usada em “${ACTION_BY_ID.get(problem.by)?.title ?? problem.by}”. Tente outra.`
+	if (problem.reason === 'incomplete') return 'Junte Ctrl ou Alt, ou use uma tecla de função.'
+	return EDITING_COMBINATIONS.map(KeymapUtils.normalize).includes(combination) ? 'Essa combinação serve para editar texto. Tente outra.' : 'O navegador ou o sistema fica com essa combinação. Tente outra.'
+}
+
+function tryBinding(actionId: string, combination: string): string | undefined {
+	const owner = fixedOwnerOf(combination)
+	if (owner !== undefined) return `Já é usada em “${owner}”. Tente outra.`
+	const problem = keymap.bind(actionId, combination)
+	return problem === undefined ? undefined : describeProblem(problem, combination)
 }
 
 function record(event: KeyboardEvent, actionId: string): void {
 	if (event.key === 'Escape') return stopRecording()
-	const combination = combinationOf(event)
+	const combination = KeymapUtils.combination(event)
 	if (combination === undefined) return
 	const removing = combination === 'Backspace' || combination === 'Delete'
-	const problem = removing ? undefined : problemWith(actionId, combination)
-	keyProblem.set(problem)
-	if (problem !== undefined) return
-	setBinding(actionId, removing ? '' : combination)
-	recordingAction.set(undefined)
+	if (removing) keymap.unbind(actionId)
+	keyProblem.set(removing ? undefined : tryBinding(actionId, combination))
+	if (keyProblem() === undefined) recordingAction.set(undefined)
+}
+
+function startOnActive(kind: TKeyboardGesture['kind']): void {
+	const active = windowDesk.active()
+	if (active !== undefined) startKeyboardGesture(active, kind)
 }
 
 function closeActiveWindow(): void {
@@ -213,15 +231,16 @@ export function installKeyShortcuts(): () => void {
 	const handleKey = (event: KeyboardEvent) => {
 		if (locked() || windowSwitcher.open()) return
 		const recording = recordingAction()
-		const combination = combinationOf(event)
-		const action = combination === undefined ? undefined : actionBoundTo(combination)
+		const action = keymap.actionFor(event)
 		const typesText = optionKeyTypesText && event.altKey && !event.ctrlKey && !event.metaKey && event.target instanceof Element && event.target.closest(TEXT_SELECTOR) !== null
 		if (recording === undefined && (action === undefined || typesText)) return
-		event.preventDefault()
 		event.stopImmediatePropagation()
-		if (event.repeat) return
-		if (recording !== undefined) record(event, recording)
-		else if (action !== undefined) perform(action)
+		if (recording === undefined) {
+			keymap.keydown(event)
+			return
+		}
+		event.preventDefault()
+		if (!event.repeat) record(event, recording)
 	}
 	const stopFollowing = keysDialog.value.subscribe(leaveKeysGuide)
 	window.addEventListener('keydown', handleKey, true)

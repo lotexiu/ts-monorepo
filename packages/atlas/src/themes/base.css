@@ -207,6 +207,16 @@ p { margin: 0; }
 
 .popup { position: fixed; z-index: 200000; min-width: 180px; max-height: calc(100vh - 24px); overflow-y: auto; padding: 4px; border: var(--border-width) solid var(--outline); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: var(--window-shadow-active, 0 10px 30px rgba(0,0,0,.3)); }
 .popup[role='menu'] { z-index: 210000; }
+.popup[role='menu']:has(> [role='menuitemcheckbox']) > .option, .popup[role='menu']:has(> * > [role='menuitemcheckbox']) > * > .option { padding-left: 28px; }
+[role='menu'] .option[aria-checked='true'] { position: relative; }
+[role='menu'] .option[aria-checked='true']::before { content: ''; position: absolute; left: 11px; top: calc(50% - 6px); width: 4px; height: 8px; border: solid currentcolor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+[role='menu'] .option[aria-haspopup='menu'] { position: relative; padding-right: 34px; }
+[role='menu'] .option[aria-haspopup='menu']::after { content: ''; position: absolute; right: 13px; top: calc(50% - 3px); width: 6px; height: 6px; border: solid currentcolor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); opacity: 0.7; }
+.window[data-keyboard-gesture] { outline: 2px dashed var(--accent); outline-offset: 3px; }
+.window[data-keyboard-gesture] .window-title { font-size: 0; }
+.window[data-keyboard-gesture] .window-title::after { content: 'Setas movem · Enter confirma · Esc desfaz'; font-size: 12.5px; letter-spacing: 0; text-transform: none; }
+.window[data-keyboard-gesture='resize'] .window-title::after { content: 'Setas redimensionam · Enter confirma · Esc desfaz'; }
+.menu-separator { height: 1px; margin: 5px 8px; background: var(--outline); opacity: 0.6; }
 
 .scrim { position: fixed; inset: 0; z-index: 150000; display: grid; place-items: center; background: rgba(0, 0, 0, 0.45); }
 .scrim > .card { color: var(--text); }
@@ -287,6 +297,25 @@ p { margin: 0; }
 .browser-omnibox .field { min-height: 32px; padding-left: 34px; border-radius: 999px; border-color: transparent; background: color-mix(in srgb, var(--bg) 45%, var(--raised)); }
 .browser-omnibox .field:focus { border-color: var(--accent); background: var(--raised); }
 .browser-viewport { min-height: 0; overflow: auto; background: color-mix(in srgb, var(--surface) 82%, var(--bg)); }
+.browser-viewport > .page:has(.browser-search[data-section='web'], .browser-site) { height: 100%; box-sizing: border-box; grid-template-rows: minmax(0, 1fr); align-content: stretch; }
+.browser-search { display: grid; gap: var(--gap); align-content: start; min-height: 0; }
+.browser-search[data-section='web'] { grid-template-rows: auto auto minmax(320px, 1fr); align-content: stretch; }
+.browser-search-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.browser-search-line > .muted { flex: 1; min-width: 12ch; }
+.browser-search-chip { max-width: 24ch; }
+.browser-search-chip > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.browser-frame { display: block; width: 100%; height: 100%; min-height: 320px; border: 0; border-radius: var(--radius); background: #fff; }
+.browser-site { display: grid; gap: var(--gap); grid-template-rows: auto minmax(320px, 1fr); min-height: 0; }
+.browser-result { display: flex; gap: 14px; align-items: start; padding: 10px 2px; border-bottom: 1px solid color-mix(in srgb, var(--outline) 45%, transparent); }
+.browser-result > img { flex: none; width: 92px; height: 68px; object-fit: cover; border-radius: calc(var(--radius) / 2); background: var(--raised); }
+.browser-result > div { display: grid; gap: 3px; min-width: 0; }
+.browser-result a, .browser-result button.help-link { justify-self: start; font-size: 16px; font-weight: 600; text-align: left; }
+.browser-result p { margin: 0; overflow-wrap: anywhere; }
+.browser-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.browser-gallery figure { display: grid; gap: 4px; margin: 0; align-content: start; min-width: 0; }
+.browser-gallery img { display: block; width: 100%; height: 120px; object-fit: cover; border-radius: var(--radius); background: var(--raised); }
+.browser-gallery figcaption { display: grid; min-width: 0; }
+.browser-gallery figcaption > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .browser-home { display: grid; justify-items: center; gap: 22px; padding: clamp(16px, 8vh, 72px) 8px 24px; }
 .browser-home-title { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
 .browser-home-search { position: relative; display: flex; align-items: center; width: min(560px, 100%); }

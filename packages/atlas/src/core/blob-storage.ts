@@ -1,3 +1,4 @@
+import './pending-reset'
 import { WALLPAPER_DATABASE } from './declarations'
 
 function openDatabase(): Promise<IDBDatabase> {

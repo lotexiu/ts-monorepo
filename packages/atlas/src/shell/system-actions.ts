@@ -8,6 +8,7 @@ import { restart, shutDown, signOut, suspend } from '../system/power'
 import { nightLight } from '../system/screen'
 import { takeScreenshot } from '../system/screenshot'
 import { toggleMode } from '../themes/engine'
+import { openSettings } from './actions'
 import { overviewDialog } from './overview'
 
 export type TSystemAction = { readonly id: string; readonly title: string; readonly words: string; readonly icon: string; readonly run: () => void }
@@ -33,5 +34,7 @@ export const SYSTEM_ACTIONS: readonly TSystemAction[] = [
 	{ id: 'desktop', title: 'Mostrar a área de trabalho', words: 'minimizar tudo', icon: 'Monitor', run: () => windowDesk.toggleDesktop() },
 	{ id: 'tile', title: 'Janelas lado a lado', words: 'organizar mosaico', icon: 'LayoutGrid', run: () => windowDesk.arrange('tile') },
 	{ id: 'cascade', title: 'Janelas em cascata', words: 'organizar', icon: 'SquareStack', run: () => windowDesk.arrange('cascade') },
+	{ id: 'backdrop', title: 'Fundo animado: quadros por segundo', words: 'fps limite desempenho resolução animação papel de parede', icon: 'Activity', run: () => openSettings('backdrop') },
+	{ id: 'reset', title: 'Restaurar configuração de fábrica', words: 'resetar limpar apagar tudo padrão recomeçar', icon: 'RotateCcw', run: () => openSettings('reset') },
 	{ id: 'trash', title: 'Esvaziar a lixeira', words: 'apagar arquivos limpar', icon: 'Trash2', run: clearTrash },
 ]

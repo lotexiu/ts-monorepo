@@ -108,3 +108,33 @@
 .calculator-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .calculator-keys .btn { min-height: 42px; padding: 0; font-size: 16px; }
 .calculator-keys .btn:is([data-tone='operator'], [data-tone='action']):not([data-kind]) { background: var(--accent-soft); }
+.library { height: 100%; display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); }
+.library-list { min-height: 0; overflow: auto; padding: var(--gap); border-right: var(--border-width) solid var(--outline); display: grid; align-content: start; gap: var(--gap); }
+.library-list .tab { display: block; width: 100%; padding: 5px 10px; border-bottom: 0; border-left: 2px solid transparent; color: var(--muted); text-align: left; overflow: hidden; text-overflow: ellipsis; }
+.library-list .tab[aria-current='true'] { border-left-color: var(--accent); color: var(--text); }
+.library-part { min-height: 0; overflow: auto; }
+.library-example { display: grid; gap: var(--gap); }
+.library-example .code-editor { height: auto; min-height: 96px; }
+.library-example .code-editor > pre { position: relative; }
+.library-output { min-height: 60px; max-height: 260px; overflow: auto; }
+.library-output > [data-kind='problem'] { color: var(--danger); }
+.search-field { position: relative; display: flex; align-items: center; min-width: 0; }
+.search-field > :is(svg, span, lx-icon) { position: absolute; left: 10px; display: inline-flex; color: var(--muted); pointer-events: none; }
+.search-field > .field { padding-left: 32px; }
+button.badge { border: 0; font: inherit; font-size: 11px; cursor: pointer; }
+button.badge.mono { font-family: var(--font-mono); }
+button.badge:hover { background: color-mix(in srgb, var(--accent) 38%, transparent); }
+button.badge[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+.vitrine-filter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 230px); gap: var(--gap); }
+.orders { height: 100%; box-sizing: border-box; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: var(--gap); padding: var(--gap); }
+.orders-scroll { min-height: 0; overflow: auto; border: var(--border-width) solid var(--outline); border-radius: var(--radius); }
+.orders table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.orders th { position: sticky; top: 0; z-index: 1; padding: 0; background: var(--raised); text-align: left; }
+.orders th > button { display: inline-flex; align-items: center; gap: 6px; width: 100%; padding: 9px 10px; border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+.orders th > button:hover, .orders th[aria-sort$='ing'] > button { color: var(--text); }
+.orders th[data-alignment='end'] > button { justify-content: flex-end; }
+.orders td { padding: 7px 10px; border-top: var(--border-width) solid var(--outline); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.orders td[data-alignment='end'] { text-align: right; }
+.orders tr[data-marked='true'] > td { background: var(--accent-soft); }
+.orders :is(th, td).orders-mark { width: 34px; padding: 0; text-align: center; }
+.orders input[type='checkbox'] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); vertical-align: middle; cursor: pointer; }

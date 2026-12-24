@@ -1,6 +1,6 @@
 import { ColorUtils, PALETTES_TYPES, PathBuilder, Random, SketchUtils } from '@lotexiu/typescript'
 import type { TThemeMode } from '@lotexiu/typescript'
-import { decoFrameMarkup, inkFrameMarkup, stainedFrameMarkup } from './scenic-frames'
+import { clockFrameMarkup, decoFrameMarkup, inkFrameMarkup, stainedFrameMarkup } from './scenic-frames'
 
 export type TCanvasBackdrop = { readonly kind: 'canvas'; readonly program: string; readonly interactive: boolean; readonly wrapperClass?: string; readonly opacity?: number }
 
@@ -63,6 +63,7 @@ export function backdropOf(identifier: string | undefined, mode: TThemeMode): TB
 		case 'forest':
 		case 'ink':
 		case 'deco':
+		case 'clock':
 		case 'contour':
 		case 'stained': return canvas(`background:${identifier}`, true)
 		case 'glass': return canvas('background:glass', true, 'bg-glass')
@@ -128,6 +129,7 @@ export function frameMarkup(identifier: string | undefined, width: number, heigh
 	if (identifier === 'cutout') return cutoutFrameMarkup(width, height, seed)
 	if (identifier === 'sketch') return sketchFrameMarkup(width, height, seed)
 	if (identifier === 'ink') return inkFrameMarkup(width, height, seed)
+	if (identifier === 'clock') return clockFrameMarkup(width, height, seed)
 	if (identifier === 'deco') return decoFrameMarkup(width, height, seed)
 	if (identifier === 'stained') return stainedFrameMarkup(width, height, seed)
 	return undefined

@@ -1,3 +1,4 @@
+import './pending-reset'
 import { FrameUtils, Series, Signal, signal } from '@lotexiu/typescript'
 import { DEFAULT_METRICS_REFRESH, FRAME_SAMPLES_KEPT, METRICS_REFRESH_CHOICES, STORAGE_KEYS } from './declarations'
 import { adaptQuality } from './quality'

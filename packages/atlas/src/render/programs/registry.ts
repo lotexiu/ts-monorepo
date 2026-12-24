@@ -2,6 +2,7 @@ import { EFFECTS } from '../../effects/definitions'
 import type { TCanvasProgram } from '@lotexiu/dom'
 import { aurora } from './aurora'
 import { blueprint } from './blueprint'
+import { clock } from './clock'
 import { contour } from './contour'
 import { deco } from './deco'
 import { forest } from './forest'
@@ -14,7 +15,7 @@ import { space } from './space'
 import { stained } from './stained'
 import { terminal } from './terminal'
 
-export const BACKGROUND_PROGRAMS: Readonly<Record<string, TCanvasProgram>> = { aurora, blueprint, contour, deco, forest, glass, ink, ocean, rain, sakura, space, stained, terminal }
+export const BACKGROUND_PROGRAMS: Readonly<Record<string, TCanvasProgram>> = { aurora, blueprint, clock, contour, deco, forest, glass, ink, ocean, rain, sakura, space, stained, terminal }
 
 export const PROGRAMS = new Map<string, TCanvasProgram>([
 	...Object.entries(BACKGROUND_PROGRAMS).map(([id, program]): [string, TCanvasProgram] => [`background:${id}`, program]),

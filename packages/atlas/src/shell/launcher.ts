@@ -1,9 +1,11 @@
 import { computed, Dialog, signal, StringUtils } from '@lotexiu/typescript'
 import { openEntry } from '../apps/arquivos/open'
+import { LIBRARY_PARTS } from '../apps/biblioteca/parts'
+import { openLibraryPart } from '../apps/biblioteca/state'
 import { evaluate, formatResult, isCalculation, plainResult, tryEvaluate } from '../apps/calculadora/evaluate'
 import { appList } from '../apps/registry'
 import { openApp } from '../core/desk'
-import { bindingOf, keyLabels } from '../core/key-bindings'
+import { labelsOfAction } from '../core/key-bindings'
 import { notify } from '../core/notifications'
 import { entries } from '../system/files/store'
 import { iconOf, pathOf, searchEntries } from '../system/files/tree'
@@ -28,8 +30,9 @@ export const launcherIndex = signal(0)
 
 const candidates = computed<readonly TCandidate[]>(() => [
 	...appList().map((app) => ({ id: `app:${app.id}`, kind: 'Aplicativo', title: app.title, detail: app.summary, icon: app.icon, words: app.libraries.join(' '), run: () => openApp(app) })),
-	...SYSTEM_ACTIONS.map((action) => ({ id: `action:${action.id}`, kind: 'Ação', title: action.title, detail: ['Ação do sistema', keyLabels(bindingOf(action.id)).join(' + ')].filter((part) => part !== '').join(' · '), icon: action.icon, words: action.words, run: action.run })),
+	...SYSTEM_ACTIONS.map((action) => ({ id: `action:${action.id}`, kind: 'Ação', title: action.title, detail: ['Ação do sistema', labelsOfAction(action.id).join(' + ')].filter((part) => part !== '').join(' · '), icon: action.icon, words: action.words, run: action.run })),
 	...styleInfos.map((style) => ({ id: `style:${style.id}`, kind: 'Tema', title: style.label, detail: style.description, icon: 'Palette', words: 'tema estilo visual', run: () => selectStyle(style.id) })),
+	...LIBRARY_PARTS.map((part) => ({ id: `part:${part.name}`, kind: 'Biblioteca', title: part.name, detail: part.summary, icon: 'Library', words: `biblioteca lib parte ${part.group} ${part.package}`, run: () => openLibraryPart(part.name) })),
 ])
 
 export function matchScore(title: string, others: string, query: string): number {

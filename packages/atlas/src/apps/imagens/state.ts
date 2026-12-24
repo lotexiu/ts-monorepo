@@ -1,4 +1,5 @@
 import { computed, signal } from '@lotexiu/typescript'
+import type { PanZoom } from '@lotexiu/typescript'
 import { FileUtils } from '@lotexiu/dom'
 import { chooseWallpaperFile } from '../../core/wallpaper'
 import { notify } from '../../core/notifications'
@@ -64,8 +65,14 @@ export function runSlideshow(): () => void {
 	}
 }
 
-export function handleImageKey(event: KeyboardEvent): void {
-	const actions: Readonly<Record<string, () => void>> = { PageDown: () => stepImage(1), PageUp: () => stepImage(-1), r: () => rotateImage(1), R: () => rotateImage(-1), Delete: removeImage }
+function isMagnified(view: PanZoom): boolean {
+	const [content, viewport, { scale }] = [view.contentSize(), view.viewportSize(), view.value()]
+	return content !== undefined && viewport !== undefined && (content.width * scale > viewport.width + 1 || content.height * scale > viewport.height + 1)
+}
+
+export function handleImageKey(event: KeyboardEvent, view: PanZoom): void {
+	const sideways: Readonly<Record<string, () => void>> = isMagnified(view) ? {} : { ArrowRight: () => stepImage(1), ArrowLeft: () => stepImage(-1) }
+	const actions: Readonly<Record<string, () => void>> = { ...sideways, PageDown: () => stepImage(1), PageUp: () => stepImage(-1), r: () => rotateImage(1), R: () => rotateImage(-1), Delete: removeImage }
 	const action = actions[event.key]
 	if (action === undefined || event.ctrlKey || event.altKey || event.metaKey) return
 	event.preventDefault()

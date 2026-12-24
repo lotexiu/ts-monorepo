@@ -167,4 +167,40 @@ export const STAINED = createDeskStyle({
 	frame: 'stained',
 })
 
-export const SCENIC_STYLES = [RAIN, FOREST, INK, DECO, CONTOUR, STAINED]
+export const CLOCK = createDeskStyle({
+	id: 'clock',
+	label: 'Relógio partido',
+	description: 'Um relógio de ouro se monta no ar e nunca fica inteiro: anéis, números e engrenagens flutuam, e feixes de luz marcam a hora certa. Clique para despedaçar.',
+	inspiration: 'Magias de tempo de RPG, relojoaria antiga',
+	seed: '#e0a23c',
+	neutralChroma: 0.03,
+	tones: { background: { dark: 7, light: 88 }, surface: { dark: 12, light: 97 }, raised: { dark: 19, light: 100 }, outline: { dark: 46, light: 54 }, accent: { dark: 79, light: 40 }, onBackground: { dark: 95, light: 12 }, onSurface: { dark: 94, light: 13 }, muted: { dark: 73, light: 39 } },
+	adjustments: COMMON_ADJUSTMENTS,
+	decorate: ({ mode, color }) => {
+		const gold = mode === 'dark' ? ['#6b3f12', '#ffe29a', '#b87a28'] : ['#7a4a14', '#dcae55', '#8a5818']
+		const flame = mode === 'dark' ? 'rgba(255, 140, 50, 0.3)' : 'rgba(196, 116, 30, 0.22)'
+		return {
+			'window-bg': color('surface'),
+			'titlebar-bg': 'transparent',
+			'window-border': `1px solid ${color('accent', 0.7)}`,
+			'window-shadow': '0 16px 40px rgba(20, 2, 0, 0.42)',
+			'window-shadow-active': `0 22px 60px rgba(20, 2, 0, 0.55), 0 0 34px ${flame}`,
+			blur: '0px',
+			radius: '4px',
+			'taskbar-bg': color('surface', 0.97),
+			'card-bg': color('raised', 0.6),
+			'control-bg': color('raised'),
+			font: "'Spectral', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif",
+			'title-height': '42px',
+			'clock-flame': flame,
+			'gold-line': `linear-gradient(90deg, ${gold[0]}, ${gold[1]} 30%, ${gold[2]} 62%, ${gold[1]} 84%, ${gold[0]})`,
+			'gold-start': gold[0],
+			'gold-middle': gold[1],
+			'gold-end': gold[2],
+		}
+	},
+	backdrop: 'clock',
+	frame: 'clock',
+})
+
+export const SCENIC_STYLES = [CLOCK, RAIN, FOREST, INK, DECO, CONTOUR, STAINED]

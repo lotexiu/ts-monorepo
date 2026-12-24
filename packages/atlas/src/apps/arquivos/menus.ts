@@ -1,5 +1,6 @@
 import type { TContextAction } from '../../core/context-menu'
-import { downloadEntry, applyAsAvatar, applyAsWallpaper } from '../imagens/state'
+import { useImageAs } from '../imagens/menus'
+import { downloadEntry } from '../imagens/state'
 import { isImage, TRASH } from '../../system/files/tree'
 import type { TEntry } from '../../system/files/types'
 import { sendToDesktop } from '../../shell/desktop-drop'
@@ -16,18 +17,14 @@ export function entryActions(entry: TEntry): readonly TContextAction[] {
 			{ label: 'Apagar de vez', run: removeSelected },
 		]
 	}
-	const imageActions: readonly TContextAction[] = [
-		{ label: 'Usar como papel de parede', run: () => void applyAsWallpaper(entry.id) },
-		{ label: 'Usar como foto de perfil', run: () => void applyAsAvatar(entry.id) },
-	]
 	return [
 		{ label: 'Abrir', run: () => openEntry(entry.id), disabled: several },
-		...(isImage(entry) && !several ? imageActions : []),
-		{ label: 'Copiar', run: () => hold(false) },
+		...(isImage(entry) && !several ? [useImageAs(entry.id)] : []),
+		{ label: 'Copiar', run: () => hold(false), separated: true },
 		{ label: 'Recortar', run: () => hold(true) },
 		...(entry.kind === 'folder' ? [{ label: 'Colar dentro', run: () => void paste(entry.id), disabled: clipboard() === undefined || several }] : [{ label: 'Baixar', run: () => void downloadEntry(entry.id), disabled: several }]),
 		...(location() === DESKTOP || entry.id === DESKTOP ? [] : [{ label: isBaseFolder(entry.id) ? 'Criar atalho na área de trabalho' : 'Mover para a área de trabalho', run: () => sendToDesktop(selectedIds()) }]),
-		{ label: 'Renomear', run: () => renaming.set(entry.id), disabled: several },
+		{ label: 'Renomear', run: () => renaming.set(entry.id), disabled: several, separated: true },
 		{ label: 'Mover para a lixeira', run: removeSelected },
 	]
 }
@@ -35,11 +32,10 @@ export function entryActions(entry: TEntry): readonly TContextAction[] {
 export function folderActions(): readonly TContextAction[] {
 	if (inTrash()) return [{ label: 'Esvaziar a lixeira', run: clearTrash, disabled: trashedCount() === 0 }]
 	return [
-		{ label: 'Nova pasta', run: newFolderHere },
-		{ label: 'Novo texto', run: () => void newTextHere() },
+		{ label: 'Novo', items: [{ label: 'Pasta', run: newFolderHere }, { label: 'Texto', run: () => void newTextHere() }] },
 		{ label: 'Colar', run: () => void paste(), disabled: clipboard() === undefined },
 		{ label: 'Selecionar tudo', run: selectAll, disabled: shownEntries().length === 0 },
-		{ label: showAsList() ? 'Ver em ícones' : 'Ver em lista', run: () => showAsList.set(!showAsList()) },
+		{ label: 'Exibir', separated: true, items: [{ label: 'Em ícones', checked: !showAsList(), run: () => showAsList.set(false) }, { label: 'Em lista', checked: showAsList(), run: () => showAsList.set(true) }] },
 	]
 }
 
