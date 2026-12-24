@@ -1,11 +1,11 @@
 ---
 name: lotexiu-armadilhas
-description: Use ao escrever, revisar ou depurar código que usa @lotexiu/typescript em qualquer framework, sobretudo diante de "Cannot read properties of undefined (reading 'Symbol(node)')" ou "(reading 'Symbol(internal)')", "Escrever num signal durante o cálculo de um computed não é permitido", ordenação errada de Decimal ou de nomes com acento, lista mutada que não atualiza a tela, ou resultado vazio sem nenhum erro. Lista os usos errados que já causaram bugs reais, com a causa e a forma certa.
+description: Use ao escrever, revisar ou depurar código que usa @lotexiu/typescript ou @lotexiu/dom em qualquer framework, sobretudo diante de "Cannot read properties of undefined (reading 'Symbol(node)')" ou "(reading 'Symbol(internal)')", "Escrever num signal durante o cálculo de um computed não é permitido", ordenação errada de Decimal ou de nomes com acento, lista mutada que não atualiza a tela, resultado vazio sem nenhum erro, ou canvas de fundo que reage a cliques em outros elementos. Lista os usos errados que já causaram bugs reais, com a causa e a forma certa.
 ---
 
 # Armadilhas das bibliotecas @lotexiu
 
-Cada item foi reproduzido na versão 3.3.1 do `@lotexiu/typescript`. O TypeScript não avisa em quase nenhum deles.
+Os itens 1 a 8 foram reproduzidos na versão 3.3.1 do `@lotexiu/typescript`, e o 9 na 2.3.0 do `@lotexiu/dom`. O TypeScript não avisa em quase nenhum deles.
 
 ## Pelo sintoma
 
@@ -18,6 +18,8 @@ Cada item foi reproduzido na versão 3.3.1 do `@lotexiu/typescript`. O TypeScrip
 | "Érica" depois de "Zé" | Ordenação sem tirar o acento (item 5) |
 | A lista mudou e a tela não | Mutação sem `notify()` (item 6) |
 | Lista de resultados vazia, ou `[]` onde devia haver itens | Argumentos fora de ordem (item 7) |
+| O canvas de fundo reage a cliques em janelas e menus | Falta `acceptsPointer` (item 9) |
+| O canvas recomeça do zero quando um ajuste muda | `mount` dentro de um efeito que lê signals (item 9) |
 
 ## 1. Não passe métodos soltos
 
@@ -102,6 +104,21 @@ O TypeScript acusa as duas trocas. Em JavaScript puro, ou com `any`, não há av
 ## 8. `debouncedValue` tem dois valores
 
 Ler `busca()` dá o texto atual; `busca.debounced()` só muda depois da pausa. Mostre o primeiro no campo e filtre pelo segundo. Em testes, avance o relógio antes de conferir o filtro.
+
+## 9. `CanvasUtils.mount`: ponteiro, efeitos e som
+
+- Com `interactive: true`, o programa recebe os eventos da página inteira, inclusive os que caem em janelas, menus e barras na frente do canvas. Se só o fundo deve reagir, passe `acceptsPointer` (`dom` 2.3.0 ou mais nova). A resposta dada ao apertar o botão vale até soltar, então arrastar algo por cima não mexe no desenho.
+- Montar dentro de um `effect` do Angular ou do Svelte faz de todo signal lido ali uma dependência: qualquer ajuste derruba o Worker e o desenho recomeça. Leia só o que exige remontar (programa, interatividade) e envolva o resto em `untracked`/`untrack`; mudanças vão por `setSettings`, `setPace` e `setAnimated`.
+- No Worker não há `AudioContext` nem DOM. Para tocar um som ou contar pontos, o programa chama `emit(nome, detalhe)`, segundo parâmetro de `create`, e a página responde em `onEvent`.
+- `setSettings` redesenha na hora. Se um campo de cor manda dezenas de valores por segundo e cada um refaz a cena, use `debouncedValue` antes.
+
+```ts
+CanvasUtils.mount({
+	container, program: 'fundo', createWorker, interactive: true,
+	acceptsPointer: (event) => event.target === container,
+	onEvent: (name, detail) => tocar(name, detail),
+})
+```
 
 ## Ao achar uma armadilha nova
 

@@ -1,4 +1,5 @@
 import { Random, ValueNoise } from '@lotexiu/typescript'
+import { followAccent } from './accent'
 
 const DECO_INSET = 3
 const DECO_STEP = 9
@@ -11,7 +12,7 @@ const CLOCK_BAND = 6
 const CLOCK_LONGEST_PIECE = 190
 const CLOCK_FRAGMENTS = 9
 const GLASS_INSET = 2
-const GLASS_COLORS = ['#b81f38', '#1b4db4', '#d99a1c', '#128258', '#6f2aa0', '#1488ae', '#cf5f1e']
+const GLASS_COLORS = ['#b81f38', '#1b4db4', '#d99a1c', '#128258', '#6f2aa0', '#1488ae', '#cf5f1e'].map((color) => followAccent(color))
 const LEAD = '#17171d'
 const LEAD_SHINE = '#5d5e6b'
 const SHINE_DEPTH = 3.6

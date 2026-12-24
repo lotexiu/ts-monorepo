@@ -1,5 +1,7 @@
 import { ColorUtils, PALETTES_TYPES, PathBuilder, Random, SketchUtils } from '@lotexiu/typescript'
 import type { TThemeMode } from '@lotexiu/typescript'
+import { followAccent } from './accent'
+import { isOverWallpaper } from '../render/wallpaper-pointer'
 import { clockFrameMarkup, decoFrameMarkup, inkFrameMarkup, stainedFrameMarkup } from './scenic-frames'
 
 export type TCanvasBackdrop = { readonly kind: 'canvas'; readonly program: string; readonly interactive: boolean; readonly wrapperClass?: string; readonly opacity?: number }
@@ -48,7 +50,7 @@ function cutoutMarkup(mode: TThemeMode): string {
 	const view = `0 0 ${CUTOUT_VIEW.width} ${CUTOUT_VIEW.height}`
 	const clouds = CLOUDS.map((cloud) => `<path transform="translate(${cloud.x} ${cloud.y}) scale(${cloud.scale})" d="M0 40c-34 0-34-48 2-46 2-36 58-44 68-10 22-24 66-6 54 20 34-4 40 36 6 36z" fill="#fffdf5" opacity="${mode === 'dark' ? 0.55 : 0.95}" />`).join('')
 	const sky = `<svg data-depth="0.15" viewBox="${view}" preserveAspectRatio="xMidYMid slice"><circle cx="1200" cy="220" r="86" fill="${mode === 'dark' ? '#f4f1d0' : '#ffd43b'}" stroke="#fffdf5" stroke-width="10" />${clouds}</svg>`
-	const hills = CUTOUT_LAYERS.map((layer) => `<svg data-depth="${layer.depth}" viewBox="${view}" preserveAspectRatio="xMidYMid slice"><path d="${hillPath(layer.seed, layer.base, layer.height)}" fill="${ColorUtils.toHex(layer.palette.get(layer.tone[mode]))}" stroke="#fffdf5" stroke-width="12" stroke-linejoin="round" /></svg>`).join('')
+	const hills = CUTOUT_LAYERS.map((layer) => `<svg data-depth="${layer.depth}" viewBox="${view}" preserveAspectRatio="xMidYMid slice"><path d="${hillPath(layer.seed, layer.base, layer.height)}" fill="${followAccent(ColorUtils.toHex(layer.palette.get(layer.tone[mode])))}" stroke="#fffdf5" stroke-width="12" stroke-linejoin="round" /></svg>`).join('')
 	return `<div class="bg-cutout">${sky}${hills}</div>`
 }
 
@@ -83,6 +85,7 @@ export function backdropOf(identifier: string | undefined, mode: TThemeMode): TB
 export function followParallax(root: HTMLElement): () => void {
 	let frame = 0
 	const follow = (event: PointerEvent) => {
+		if (event.buttons !== 0 || !isOverWallpaper(event)) return
 		cancelAnimationFrame(frame)
 		frame = requestAnimationFrame(() => {
 			if (document.documentElement.dataset.animated === 'false') return

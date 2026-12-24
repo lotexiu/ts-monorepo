@@ -1,3 +1,4 @@
+import { backdropSound } from '../audio/backdrop-sound'
 import { doNotDisturb } from '../core/notifications'
 import { soundsEnabled } from '../core/sounds'
 import { keepAwake } from '../system/idle'
@@ -13,5 +14,6 @@ export const QUICK_TILES: readonly TQuickTile[] = [
 	toggleTile('night', 'Luz noturna', 'Sunrise', nightLight),
 	toggleTile('silence', 'Não perturbe', 'BellOff', doNotDisturb),
 	toggleTile('sounds', 'Sons', 'Volume2', soundsEnabled),
+	toggleTile('backdrop-sound', 'Som do fundo', 'Music', backdropSound),
 	toggleTile('awake', 'Manter acesa', 'Coffee', keepAwake),
 ]

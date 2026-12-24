@@ -1,7 +1,7 @@
 {
   "name": "lotexiu",
   "description": "Skills para quem usa as bibliotecas @lotexiu/*: como começar, como ligar ao React, ao Angular e ao Svelte, como manter a interface rápida e quais usos errados evitar.",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": { "name": "lotexiu" },
   "repository": "https://github.com/lotexiu/ts-monorepo",
   "license": "MIT"

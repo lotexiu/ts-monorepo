@@ -3,6 +3,7 @@ import { Theme, ThemeStyle } from '@lotexiu/typescript'
 import type { TThemeMode } from '@lotexiu/typescript'
 import { CssVariableUtils } from '@lotexiu/dom'
 import { STORAGE_KEYS } from '../core/declarations'
+import { chosenAccent } from './accent'
 import { DESK_STYLES } from './styles/definitions'
 import { followRevealOrigin, revealLook } from './look-transition'
 import { readAdjustments } from './stored-adjustments'
@@ -40,6 +41,7 @@ export function toggleMode(): void {
 export function chooseAccent(hex: string | undefined): void {
 	const entry = stylesById.get(deskTheme.style().name)
 	if (entry === undefined) return
+	chosenAccent.set(hex)
 	deskTheme.palettes.set(hex === undefined ? {} : entry.preset.palettes(hex))
 	if (hex === undefined) removeStored(STORAGE_KEYS.SEED)
 	else writeStored(STORAGE_KEYS.SEED, hex)

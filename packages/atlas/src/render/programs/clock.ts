@@ -1,7 +1,9 @@
 import { EasingUtils, Random } from '@lotexiu/typescript'
 import type { TCanvasContext, TCanvasProgram } from '@lotexiu/dom'
-import { byMode, clamp, glowSprite, mix, painted, smoothstep, withAlpha } from './surface'
-import type { TSceneMode, TSurface } from './surface'
+import { byLook, clamp, glowSprite, mix, painted, panAt, smoothstep, withAlpha } from './surface'
+import type { TLook, TSurface } from './surface'
+import { createScattered, hitPiece, movePiece } from './scatter'
+import type { TScattered } from './scatter'
 
 const TURN = Math.PI * 2
 const NUMERALS = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']
@@ -9,7 +11,13 @@ const MINUTES = 60
 const ASSEMBLE_SECONDS = 4.6
 const LONGEST_DELAY = 0.5
 const WAVE_SECONDS = 1.5
-const REBUILD_PER_SECOND = 0.34
+const BLAST_SPEED = 6.5
+const BLAST_LONGEST_SECONDS = 0.8
+const BLAST_FALLOFF = 2.4
+const BLAST_SPREAD = 0.4
+const FAINTEST_FORCE = 0.04
+const SHAKE_SECONDS = 0.9
+const HAND_STEP_SECONDS = 0.14
 const EMBER_COUNT = 90
 const SPARK_COUNT = 70
 const SHARD_COUNT = 30
@@ -19,6 +27,7 @@ const FRACTURE = { angle: -0.72, reach: 0.62, scatter: 0.62 } as const
 const PALETTES = {
 	dark: {
 		sky: ['#1b0406', '#32080a', '#120203'],
+		shadeRgb: '6, 0, 2',
 		halo: 'rgba(255, 120, 40, 0.34)',
 		vein: 'rgba(255, 96, 40, 0.16)',
 		gold: ['#5c3410', '#c8862a', '#ffe9a6', '#d99a36', '#6d3f12'],
@@ -34,6 +43,7 @@ const PALETTES = {
 	},
 	light: {
 		sky: ['#fbf0dc', '#f6dfc0', '#eccba4'],
+		shadeRgb: '150, 84, 40',
 		halo: 'rgba(255, 250, 226, 0.95)',
 		vein: 'rgba(190, 96, 40, 0.13)',
 		gold: ['#7a4a14', '#c08a34', '#f3d88e', '#b67c28', '#6b3f10'],
@@ -48,6 +58,9 @@ const PALETTES = {
 		hand: '#96380a',
 	},
 } as const
+const ANCHORS = { dark: '#d99a36', light: '#c08a34' } as const
+
+type TSceneLook = TLook<typeof PALETTES>
 
 type TArc = { readonly inner: number; readonly outer: number; readonly start: number; readonly sweep: number }
 
@@ -67,10 +80,10 @@ type TPiece = {
 	readonly spin: number
 	readonly phase: number
 	readonly orbit: number
-	push: number
-	pushX: number
-	pushY: number
+	readonly motion: TScattered
 }
+
+type TBlast = { readonly x: number; readonly y: number; readonly strength: number; readonly struck: Set<TPiece>; age: number }
 
 type TEmber = { x: number; y: number; readonly size: number; readonly speed: number; readonly phase: number; readonly depth: number }
 
@@ -80,7 +93,7 @@ type TWave = { readonly x: number; readonly y: number; age: number }
 
 type TSprite = { readonly canvas: TSurface['canvas']; readonly width: number; readonly height: number }
 
-type TScene = { readonly back: TSurface['canvas']; readonly pieces: readonly TSprite[]; readonly halo: TSurface['canvas']; readonly ember: TSurface['canvas']; readonly hub: TSurface['canvas']; readonly runes: TSurface['canvas'] }
+type TScene = { readonly look: TSceneLook; readonly back: TSurface['canvas']; readonly pieces: readonly TSprite[]; readonly halo: TSurface['canvas']; readonly ember: TSurface['canvas']; readonly hub: TSurface['canvas']; readonly runes: TSurface['canvas'] }
 
 const RINGS: readonly { readonly inner: number; readonly outer: number; readonly cuts: number; readonly turn: number; readonly gap: number }[] = [
 	{ inner: 0.93, outer: 1.08, cuts: 13, turn: 0, gap: 0.03 },
@@ -95,17 +108,17 @@ const GEARS = [
 	{ radius: 0.13, teeth: 9, x: -1.36, y: -0.5, turn: -0.27 },
 ] as const
 
-function goldOf(context: TCanvasContext, mode: TSceneMode, reach: number): CanvasGradient {
+function goldOf(context: TCanvasContext, look: TSceneLook, reach: number): CanvasGradient {
 	const gradient = context.createLinearGradient(-reach, -reach, reach, reach)
-	PALETTES[mode].gold.forEach((color, index, all) => gradient.addColorStop(index / (all.length - 1), color))
+	look.palette.gold.forEach((color, index, all) => gradient.addColorStop(index / (all.length - 1), color))
 	return gradient
 }
 
-function forge(context: TCanvasContext, mode: TSceneMode, path: Path2D, reach: number, unit: number): void {
-	const palette = PALETTES[mode]
+function forge(context: TCanvasContext, look: TSceneLook, path: Path2D, reach: number, unit: number): void {
+	const palette = look.palette
 	context.shadowColor = palette.glow
 	context.shadowBlur = unit * 0.05
-	context.fillStyle = goldOf(context, mode, reach)
+	context.fillStyle = goldOf(context, look, reach)
 	context.fill(path, 'evenodd')
 	context.shadowBlur = 0
 	context.save()
@@ -178,15 +191,15 @@ function sprite(width: number, height: number, paint: (context: TCanvasContext) 
 	}
 }
 
-function paintArc(mode: TSceneMode, arc: TArc, radius: number, random: Random, withTicks: boolean): TSprite {
+function paintArc(look: TSceneLook, arc: TArc, radius: number, random: Random, withTicks: boolean): TSprite {
 	const margin = radius * 0.12
 	const chord = 2 * Math.sin(Math.min(arc.sweep / 2, Math.PI / 2)) * arc.outer * radius
 	const middle = ((arc.inner + arc.outer) / 2) * radius
 	const sagitta = arc.outer * radius - Math.cos(arc.sweep / 2) * arc.inner * radius
 	return sprite(Math.max(sagitta, (arc.outer - arc.inner) * radius) * 2 + margin * 2, chord + margin * 2, (context) => {
-		forge(context, mode, arcPath(arc, radius, random), radius * 0.4, radius)
+		forge(context, look, arcPath(arc, radius, random), radius * 0.4, radius)
 		if (!withTicks) return
-		context.strokeStyle = PALETTES[mode].edge
+		context.strokeStyle = look.palette.edge
 		const first = Math.ceil(((arc.start) / TURN) * MINUTES)
 		const last = Math.floor(((arc.start + arc.sweep) / TURN) * MINUTES)
 		for (let minute = first; minute <= last; minute++) {
@@ -201,16 +214,16 @@ function paintArc(mode: TSceneMode, arc: TArc, radius: number, random: Random, w
 	})
 }
 
-function paintNumeral(mode: TSceneMode, text: string, radius: number): TSprite {
+function paintNumeral(look: TSceneLook, text: string, radius: number): TSprite {
 	const side = radius * 0.5
 	return sprite(side, side, (context) => {
-		const palette = PALETTES[mode]
+		const palette = look.palette
 		context.font = `700 ${radius * 0.205}px 'Cinzel', 'Trajan Pro', 'Times New Roman', serif`
 		context.textAlign = 'center'
 		context.textBaseline = 'middle'
 		context.shadowColor = palette.glow
 		context.shadowBlur = radius * 0.07
-		context.fillStyle = mode === 'dark' ? palette.numeral : goldOf(context, mode, radius * 0.12)
+		context.fillStyle = look.mode === 'dark' ? palette.numeral : goldOf(context, look, radius * 0.12)
 		context.fillText(text, 0, 0)
 		context.shadowBlur = 0
 		context.lineWidth = radius * 0.006
@@ -219,8 +232,8 @@ function paintNumeral(mode: TSceneMode, text: string, radius: number): TSprite {
 	})
 }
 
-function paintBack(mode: TSceneMode, width: number, height: number, random: Random): TSurface['canvas'] {
-	const palette = PALETTES[mode]
+function paintBack(look: TSceneLook, width: number, height: number, random: Random): TSurface['canvas'] {
+	const palette = look.palette
 	return painted(width, height, (context) => {
 		const sky = context.createLinearGradient(0, 0, width * 0.4, height)
 		palette.sky.forEach((color, index) => sky.addColorStop(index / 2, color))
@@ -243,20 +256,20 @@ function paintBack(mode: TSceneMode, width: number, height: number, random: Rand
 			context.stroke()
 		}
 		const shade = context.createRadialGradient(width / 2, height / 2, reach * 0.2, width / 2, height / 2, reach * 0.56)
-		const edge = mode === 'dark' ? '6, 0, 2' : '150, 84, 40'
+		const edge = palette.shadeRgb
 		shade.addColorStop(0, `rgba(${edge}, 0)`)
-		shade.addColorStop(1, `rgba(${edge}, ${mode === 'dark' ? 0.82 : 0.3})`)
+		shade.addColorStop(1, `rgba(${edge}, ${look.mode === 'dark' ? 0.82 : 0.3})`)
 		context.fillStyle = shade
 		context.fillRect(0, 0, width, height)
 	})
 }
 
-function paintRunes(mode: TSceneMode, radius: number, random: Random): TSurface['canvas'] {
+function paintRunes(look: TSceneLook, radius: number, random: Random): TSurface['canvas'] {
 	const side = radius * 3.1
 	return painted(side, side, (context) => {
-		const palette = PALETTES[mode]
+		const palette = look.palette
 		context.translate(side / 2, side / 2)
-		context.strokeStyle = withAlpha(palette.beam, mode === 'dark' ? 0.34 : 0.42)
+		context.strokeStyle = withAlpha(palette.beam, look.mode === 'dark' ? 0.34 : 0.42)
 		context.lineWidth = Math.max(1, radius * 0.005)
 		for (const distance of [1.26, 1.42]) {
 			context.beginPath()
@@ -300,7 +313,7 @@ function fractureAt(angle: number, random: Random): number {
 }
 
 function createPieces(random: Random): TPiece[] {
-	const loose = (depth: number) => ({ depth, delay: random.range(0, LONGEST_DELAY), fromAngle: random.range(0, TURN), fromDistance: random.range(1.6, 3.2), spin: random.range(-2.4, 2.4), phase: random.range(0, TURN), push: 0, pushX: 0, pushY: 0 })
+	const loose = (depth: number) => ({ depth, delay: random.range(0, LONGEST_DELAY), fromAngle: random.range(0, TURN), fromDistance: random.range(1.6, 3.2), spin: random.range(-2.4, 2.4), phase: random.range(0, TURN), motion: createScattered(random.range(0.8, 1.25)) })
 	const arcs = RINGS.flatMap((ring, ringIndex) => {
 		const cuts = Array.from({ length: ring.cuts }, (_unused, index) => (index + random.range(-0.24, 0.24)) / ring.cuts)
 		return cuts.map((cut, index): TPiece => {
@@ -325,7 +338,7 @@ function createPieces(random: Random): TPiece[] {
 }
 
 export const clock: TCanvasProgram = {
-	create: ({ width, height }) => {
+	create: ({ width, height }, emit) => {
 		const random = new Random(1912)
 		const radius = Math.min(width * 0.27, height * 0.35)
 		const [centerX, centerY] = [width / 2, height * 0.48]
@@ -333,50 +346,65 @@ export const clock: TCanvasProgram = {
 		const embers = Array.from({ length: EMBER_COUNT }, (): TEmber => ({ x: random.range(0, width), y: random.range(0, height), size: random.range(3, 13), speed: random.range(8, 34), phase: random.range(0, TURN), depth: random.range(0.3, 1.6) }))
 		const sparks: TSpark[] = []
 		const waves: TWave[] = []
-		const scene = byMode((mode): TScene => {
+		const blasts: TBlast[] = []
+		const scene = byLook(PALETTES, ANCHORS, (look): TScene => {
 			const shape = new Random(77)
-			const palette = PALETTES[mode]
+			const palette = look.palette
 			return {
-				back: paintBack(mode, width, height, new Random(5)),
+				look,
+				back: paintBack(look, width, height, new Random(5)),
 				halo: glowSprite(Math.round(radius * 2), palette.halo, palette.halo, 0.02),
 				ember: glowSprite(32, palette.ember, palette.emberCore, 0.2),
 				hub: glowSprite(Math.max(16, Math.round(radius * 0.5)), palette.beam, palette.beamCore, 0.16),
-				runes: paintRunes(mode, radius, new Random(31)),
+				runes: paintRunes(look, radius, new Random(31)),
 				pieces: pieces.map((piece) => {
-					if (piece.kind === 'arc') return paintArc(mode, piece.arc!, radius, shape, piece.arc!.inner > 0.9)
-					if (piece.kind === 'numeral') return paintNumeral(mode, NUMERALS[piece.numeral!], radius)
+					if (piece.kind === 'arc') return paintArc(look, piece.arc!, radius, shape, piece.arc!.inner > 0.9)
+					if (piece.kind === 'numeral') return paintNumeral(look, NUMERALS[piece.numeral!], radius)
 					if (piece.kind === 'shard') {
 						const size = radius * shape.range(0.014, 0.055)
-						return sprite(size * 5, size * 5, (context) => forge(context, mode, shardPath(size, shape), size, radius * 0.5))
+						return sprite(size * 5, size * 5, (context) => forge(context, look, shardPath(size, shape), size, radius * 0.5))
 					}
 					const gear = GEARS[piece.gear!]
 					const side = gear.radius * radius * 2.6
-					return sprite(side, side, (context) => forge(context, mode, gearPath(gear.radius * radius, gear.teeth), gear.radius * radius, radius * 0.7))
+					return sprite(side, side, (context) => forge(context, look, gearPath(gear.radius * radius, gear.teeth), gear.radius * radius, radius * 0.7))
 				}),
 			}
 		})
 		let collapsedAt: number | undefined
 		let latest = 0
+		let shake = 0
+		let lastTick: number | undefined
 		let [leanX, leanY] = [0, 0]
 
-		const strike = (wave: TWave, strength = 1) => {
-			for (const piece of pieces) {
-				const [towardX, towardY] = [centerX + piece.x * radius - wave.x, centerY + piece.y * radius - wave.y]
-				const distance = Math.max(1, Math.hypot(towardX, towardY))
-				const force = clamp(1.25 - distance / (radius * 2.4)) * strength
-				if (force <= piece.push) continue
-				piece.push = force
-				piece.pushX = towardX / distance
-				piece.pushY = towardY / distance
+		const spreadBlasts = (deltaSeconds: number) => {
+			for (let index = blasts.length - 1; index >= 0; index--) {
+				const blast = blasts[index]
+				blast.age += deltaSeconds
+				for (const piece of pieces) {
+					if (blast.struck.has(piece)) continue
+					const [towardX, towardY] = [centerX + (piece.x + piece.motion.offsetX) * radius - blast.x, centerY + (piece.y + piece.motion.offsetY) * radius - blast.y]
+					const distance = Math.hypot(towardX, towardY) / radius
+					if (distance > blast.age * BLAST_SPEED) continue
+					blast.struck.add(piece)
+					const force = clamp(1.2 - distance / BLAST_FALLOFF) * blast.strength * random.range(0.7, 1.2)
+					if (force > FAINTEST_FORCE) hitPiece(piece.motion, Math.atan2(towardY, towardX) + random.range(-BLAST_SPREAD, BLAST_SPREAD), force, Math.sign(piece.spin) * random.range(0.3, 1))
+				}
+				if (blast.age > BLAST_LONGEST_SECONDS) blasts.splice(index, 1)
 			}
+		}
+
+		const strike = (wave: TWave, strength = 1) => {
+			blasts.push({ x: wave.x, y: wave.y, strength, struck: new Set(), age: 0 })
+			shake = Math.max(shake, strength)
+			emit?.('strike', { strength, pan: panAt(wave.x, width) })
 			for (let index = 0; index < SPARK_COUNT; index++) {
 				const [angle, speed] = [random.range(0, TURN), random.range(0.3, 1.5) * radius]
 				sparks.push({ x: wave.x, y: wave.y, speedX: Math.cos(angle) * speed, speedY: Math.sin(angle) * speed, life: random.range(0.6, 1.3) })
 			}
 		}
 
-		const drawHand = (context: TCanvasContext, mode: TSceneMode, angle: number, length: number, thickness: number, strength: number) => {
-			const palette = PALETTES[mode]
+		const drawHand = (context: TCanvasContext, look: TSceneLook, angle: number, length: number, thickness: number, strength: number) => {
+			const palette = look.palette
 			context.save()
 			context.rotate(angle)
 			context.globalAlpha = strength * 0.3
@@ -400,9 +428,8 @@ export const clock: TCanvasProgram = {
 
 		return {
 			frame: ({ context, seconds, deltaSeconds, pointer, settings, animated }) => {
-				const { back, halo, ember, hub, runes, pieces: sprites } = scene(settings)
-				const mode: TSceneMode = settings.mode === 'light' ? 'light' : 'dark'
-				const palette = PALETTES[mode]
+				const { look, back, halo, ember, hub, runes, pieces: sprites } = scene(settings)
+				const { palette } = look
 				const age = animated ? seconds : ASSEMBLE_SECONDS * 2
 				latest = age
 				collapsedAt ??= age
@@ -412,13 +439,15 @@ export const clock: TCanvasProgram = {
 					waves.push(heart)
 					strike(heart, COLLAPSE_FORCE)
 				}
+				spreadBlasts(deltaSeconds)
+				shake = Math.max(0, shake - deltaSeconds / SHAKE_SECONDS)
 				const settle = clamp(deltaSeconds * 2.4)
 				leanX = mix(leanX, pointer === undefined ? 0 : (pointer.x - centerX) / width, settle)
 				leanY = mix(leanY, pointer === undefined ? 0 : (pointer.y - centerY) / height, settle)
 				const built = smoothstep(0.3, 1, age / ASSEMBLE_SECONDS)
 				const beat = 0.5 + 0.5 * Math.sin(seconds * 1.7)
 				context.drawImage(back, 0, 0, width, height)
-				context.globalCompositeOperation = mode === 'dark' ? 'lighter' : 'source-over'
+				context.globalCompositeOperation = look.mode === 'dark' ? 'lighter' : 'source-over'
 				const haloSide = radius * (4.3 + beat * 0.25)
 				context.globalAlpha = 0.45 + built * 0.55
 				context.drawImage(halo, centerX - haloSide / 2, centerY - haloSide / 2, haloSide, haloSide)
@@ -436,43 +465,48 @@ export const clock: TCanvasProgram = {
 					if (arrival <= 0) return
 					const away = 1 - arrival
 					const breath = Math.sin(seconds * 0.6 + piece.phase)
-					piece.push = Math.max(0, piece.push - deltaSeconds * REBUILD_PER_SECOND)
-					const push = piece.push === 0 ? 0 : EasingUtils.easeInOut(piece.push)
+					const { motion } = piece
+					if (movePiece(motion, deltaSeconds) && animated) emit?.('dock', { weight: piece.kind === 'shard' ? 0.25 : piece.kind === 'numeral' ? 0.6 : 1, pan: panAt(centerX + piece.x * radius, width) })
+					const [offsetX, offsetY, turn] = animated ? [motion.offsetX, motion.offsetY, motion.turn] : [0, 0, 0]
 					const swing = seconds * piece.orbit
 					const [cosine, sine] = [Math.cos(swing), Math.sin(swing)]
 					const [turnedX, turnedY] = [piece.x * cosine - piece.y * sine, piece.x * sine + piece.y * cosine]
 					const drift = 1 + piece.missing * (0.8 + 0.3 * breath)
 					const curl = piece.fromAngle + away * 1.8
-					const x = turnedX * drift + Math.cos(curl) * piece.fromDistance * away + piece.pushX * push * 0.75 - leanX * 0.16 * piece.depth
-					const y = turnedY * drift + Math.sin(curl) * piece.fromDistance * away + piece.pushY * push * 0.75 - leanY * 0.16 * piece.depth + breath * 0.012 * piece.depth
+					const x = turnedX * drift + Math.cos(curl) * piece.fromDistance * away + offsetX - leanX * 0.16 * piece.depth
+					const y = turnedY * drift + Math.sin(curl) * piece.fromDistance * away + offsetY - leanY * 0.16 * piece.depth + breath * 0.012 * piece.depth
 					const gearTurn = piece.gear === undefined ? 0 : seconds * GEARS[piece.gear].turn
 					context.save()
 					context.globalAlpha = clamp(arrival * 1.6)
 					context.translate(centerX + x * radius, centerY + y * radius)
-					context.rotate(piece.angle + swing + gearTurn + piece.spin * (away + push * 0.6) + piece.missing * (0.9 + breath * 0.35) * Math.sign(piece.spin))
+					context.rotate(piece.angle + swing + gearTurn + turn + piece.spin * away + piece.missing * (0.9 + breath * 0.35) * Math.sign(piece.spin))
 					context.drawImage(canvas, -spriteWidth / 2, -spriteHeight / 2)
 					context.restore()
 				})
 
 				const now = new Date()
-				const second = now.getSeconds() + now.getMilliseconds() / 1000
-				const minute = now.getMinutes() + second / 60
+				const wholeSecond = now.getSeconds()
+				const second = wholeSecond - 1 + EasingUtils.easeOut(clamp(now.getMilliseconds() / 1000 / HAND_STEP_SECONDS))
+				const minute = now.getMinutes() + (wholeSecond + now.getMilliseconds() / 1000) / 60
 				const hour = (now.getHours() % 12) + minute / 60
 				const strength = smoothstep(0.72, 1.15, age / ASSEMBLE_SECONDS)
+				if (animated && strength > 0 && wholeSecond !== lastTick) emit?.('tick', { even: wholeSecond % 2 === 0, strength })
+				lastTick = wholeSecond
+				const tremble = Math.sin(seconds * 71) * shake ** 2 * 0.09
 				context.save()
 				context.translate(centerX - leanX * 0.17 * radius, centerY - leanY * 0.17 * radius)
-				context.globalCompositeOperation = mode === 'dark' ? 'lighter' : 'source-over'
+				context.globalCompositeOperation = look.mode === 'dark' ? 'lighter' : 'source-over'
 				if (strength > 0) {
-					drawHand(context, mode, (hour / 12) * TURN - Math.PI / 2, radius * 0.52 * strength, radius * 0.03, strength * 0.95)
-					drawHand(context, mode, (minute / 60) * TURN - Math.PI / 2, radius * 0.84 * strength, radius * 0.021, strength * 0.9)
-					drawHand(context, mode, (second / 60) * TURN - Math.PI / 2, radius * 0.92 * strength, radius * 0.006, strength * 0.75)
+					drawHand(context, look, (hour / 12) * TURN - Math.PI / 2 + tremble, radius * 0.52 * strength, radius * 0.03, strength * 0.95)
+					drawHand(context, look, (minute / 60) * TURN - Math.PI / 2 + tremble, radius * 0.84 * strength, radius * 0.021, strength * 0.9)
+					drawHand(context, look, (second / 60) * TURN - Math.PI / 2 + tremble, radius * 0.92 * strength, radius * 0.006, strength * 0.75)
 				}
 				const hubSide = radius * (0.36 + beat * 0.06) * (0.4 + strength * 0.6)
 				context.globalAlpha = 0.95
 				context.drawImage(hub, -hubSide / 2, -hubSide / 2, hubSide, hubSide)
 				context.restore()
 
-				context.globalCompositeOperation = mode === 'dark' ? 'lighter' : 'source-over'
+				context.globalCompositeOperation = look.mode === 'dark' ? 'lighter' : 'source-over'
 				for (const mote of embers) {
 					mote.y -= mote.speed * deltaSeconds
 					mote.x += Math.sin(seconds * 0.7 + mote.phase) * 9 * deltaSeconds

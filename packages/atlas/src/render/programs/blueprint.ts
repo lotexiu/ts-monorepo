@@ -1,7 +1,7 @@
 import { PathBuilder } from '@lotexiu/typescript'
 import type { TPoint } from '@lotexiu/typescript'
 import type { TCanvasContext, TCanvasProgram } from '@lotexiu/dom'
-import { isLightMode } from './mode'
+import { byLook } from './surface'
 
 const DRAWING_SIZE = 600
 const CENTER = { x: 300, y: 300 }
@@ -20,7 +20,8 @@ const HEIGHT_SHARE = 0.52
 const MAXIMUM_SIZE = 520
 const RIGHT_MARGIN = 0.06
 const BOTTOM_MARGIN = 0.08
-const COLORS = { dark: 'rgba(255, 255, 255, 0.75)', light: 'rgba(22, 64, 140, 0.7)' }
+const PALETTES = { dark: { line: 'rgba(255, 255, 255, 0.75)' }, light: { line: 'rgba(22, 64, 140, 0.7)' } } as const
+const ANCHORS = { dark: '#3b82f6', light: '#3b82f6' } as const
 
 type TStroke = { readonly points: readonly TPoint[]; readonly lengths: readonly number[]; readonly delay: number }
 
@@ -74,20 +75,23 @@ function tracePartially(context: TCanvasContext, stroke: TStroke, progress: numb
 }
 
 export const blueprint: TCanvasProgram = {
-	create: () => ({
-		frame: ({ context, width, height, seconds, settings, animated }) => {
-			const size = Math.min(height * HEIGHT_SHARE, MAXIMUM_SIZE)
-			const factor = size / DRAWING_SIZE
-			context.save()
-			context.translate(width * (1 - RIGHT_MARGIN) - size, height * (1 - BOTTOM_MARGIN) - size)
-			context.scale(factor, factor)
-			context.strokeStyle = isLightMode(settings) ? COLORS.light : COLORS.dark
-			context.lineWidth = LINE_WIDTH
-			context.lineJoin = 'round'
-			context.beginPath()
-			for (const stroke of STROKES) tracePartially(context, stroke, animated ? progressAt(seconds, stroke.delay) : 1)
-			context.stroke()
-			context.restore()
-		},
-	}),
+	create: () => {
+		const paletteOf = byLook(PALETTES, ANCHORS, ({ palette }) => palette)
+		return {
+			frame: ({ context, width, height, seconds, settings, animated }) => {
+				const size = Math.min(height * HEIGHT_SHARE, MAXIMUM_SIZE)
+				const factor = size / DRAWING_SIZE
+				context.save()
+				context.translate(width * (1 - RIGHT_MARGIN) - size, height * (1 - BOTTOM_MARGIN) - size)
+				context.scale(factor, factor)
+				context.strokeStyle = paletteOf(settings).line
+				context.lineWidth = LINE_WIDTH
+				context.lineJoin = 'round'
+				context.beginPath()
+				for (const stroke of STROKES) tracePartially(context, stroke, animated ? progressAt(seconds, stroke.delay) : 1)
+				context.stroke()
+				context.restore()
+			},
+		}
+	},
 }

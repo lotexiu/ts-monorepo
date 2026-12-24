@@ -3,8 +3,8 @@ import type { TPoint } from '@lotexiu/typescript'
 import type { TCanvasContext, TCanvasProgram } from '@lotexiu/dom'
 import { CONSTELLATIONS } from './constellations'
 import type { TConstellation } from './constellations'
-import { byMode, clamp, glowSprite, mix, painted, shaded, smoothstep, withAlpha } from './surface'
-import type { TSceneMode, TSurface } from './surface'
+import { byLook, clamp, glowSprite, mix, painted, panAt, shaded, smoothstep, withAlpha } from './surface'
+import type { TLook, TSurface } from './surface'
 
 const TURN = Math.PI * 2
 const DUST_COUNT = 900
@@ -48,9 +48,12 @@ const PALETTES = {
 		planet: ['#cfd0f2', '#f4e3ee'], atmosphere: '255, 255, 255', additive: false,
 	},
 } as const
+const ANCHORS = { dark: '#463cbe', light: '#8290d7' } as const
 
-function paintNebula(mode: TSceneMode): TSurface['canvas'] {
-	const palette = PALETTES[mode]
+type TSceneLook = TLook<typeof PALETTES>
+
+function paintNebula(look: TSceneLook): TSurface['canvas'] {
+	const palette = look.palette
 	const noise = new ValueNoise(41)
 	return shaded(NEBULA_SIZE.width, NEBULA_SIZE.height, (horizontal, vertical) => {
 		const warpHorizontal = noise.fractal(horizontal * 3, vertical * 3, { octaves: 3 }) - 0.5
@@ -70,8 +73,8 @@ function paintNebula(mode: TSceneMode): TSurface['canvas'] {
 	})
 }
 
-function paintPlanet(context: TCanvasContext, mode: TSceneMode, width: number, height: number): void {
-	const palette = PALETTES[mode]
+function paintPlanet(context: TCanvasContext, look: TSceneLook, width: number, height: number): void {
+	const palette = look.palette
 	const radius = Math.max(width, height) * 0.72
 	const centerX = width * 0.8
 	const centerY = height * 0.875 + radius
@@ -125,7 +128,7 @@ function figureTimeline(age: number): { readonly stars: number; readonly lines: 
 
 export const space: TCanvasProgram = {
 	scale: 1,
-	create: ({ width, height }) => {
+	create: ({ width, height }, emit) => {
 		const random = new Random(77)
 		const unit = Math.min(width, height)
 		const reach = Math.hypot(width, height) * 0.62
@@ -140,22 +143,22 @@ export const space: TCanvasProgram = {
 		let pointerStrength = 0
 		let lastPointer: TPoint | undefined
 
-		const scene = byMode((mode) => ({
-			palette: PALETTES[mode],
+		const scene = byLook(PALETTES, ANCHORS, (look) => ({
+			palette: look.palette,
 			sky: painted(width, height, (context) => {
 				const gradient = context.createLinearGradient(0, 0, width * 0.2, height)
-				gradient.addColorStop(0, PALETTES[mode].skyTop)
-				gradient.addColorStop(0.55, PALETTES[mode].skyMiddle)
-				gradient.addColorStop(1, PALETTES[mode].skyBottom)
+				gradient.addColorStop(0, look.palette.skyTop)
+				gradient.addColorStop(0.55, look.palette.skyMiddle)
+				gradient.addColorStop(1, look.palette.skyBottom)
 				context.fillStyle = gradient
 				context.fillRect(0, 0, width, height)
 				context.imageSmoothingEnabled = true
 				context.imageSmoothingQuality = 'high'
-				context.drawImage(paintNebula(mode), 0, 0, width, height)
+				context.drawImage(paintNebula(look), 0, 0, width, height)
 			}),
-			planet: painted(width, height, (context) => paintPlanet(context, mode, width, height)),
-			glows: PALETTES[mode].tints.map(([color, core]) => glowSprite(SPRITE_SIZE, color, core)),
-			spikes: PALETTES[mode].tints.map((tint) => paintSpikes(tint)),
+			planet: painted(width, height, (context) => paintPlanet(context, look, width, height)),
+			glows: look.palette.tints.map(([color, core]) => glowSprite(SPRITE_SIZE, color, core)),
+			spikes: look.palette.tints.map((tint) => paintSpikes(tint)),
 		}))
 		type TScene = ReturnType<typeof scene>
 
@@ -305,8 +308,10 @@ export const space: TCanvasProgram = {
 		const drawMeteors = (context: TCanvasContext, deltaSeconds: number, current: TScene) => {
 			for (let index = meteors.length - 1; index >= 0; index--) {
 				const meteor = meteors[index]
+				const isNew = meteor.age <= 0
 				meteor.age += deltaSeconds
 				if (meteor.age < 0) continue
+				if (isNew && meteor.age > 0) emit?.('meteor', { pan: panAt(meteor.origin.x, width), strength: clamp(meteor.travel / unit) })
 				const progress = meteor.age / meteor.duration
 				if (progress >= 1.35) {
 					meteors.splice(index, 1)

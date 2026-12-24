@@ -1,3 +1,4 @@
+import { installBackdropSound } from '../audio/backdrop-sound'
 import { followPageActivity } from '../render/backdrop-pace'
 import { installKeyShortcuts } from '../shell/key-shortcuts'
 import { followIdleness } from './idle'
@@ -50,6 +51,6 @@ export function startSystem(): () => void {
 		handleLoginKey(event)
 	}
 	window.addEventListener('keydown', handleKey)
-	const stops = [followPhase(), followIdleness(), tintScreen(), installKeyShortcuts(), followPageActivity(), refuseStrayFiles(), () => window.removeEventListener('keydown', handleKey)]
+	const stops = [followPhase(), followIdleness(), tintScreen(), installKeyShortcuts(), followPageActivity(), installBackdropSound(), refuseStrayFiles(), () => window.removeEventListener('keydown', handleKey)]
 	return () => stops.forEach((stop) => stop())
 }

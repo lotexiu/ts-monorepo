@@ -1,8 +1,8 @@
 import { Random, ValueNoise } from '@lotexiu/typescript'
 import type { TPoint } from '@lotexiu/typescript'
 import type { TCanvasContext, TCanvasProgram } from '@lotexiu/dom'
-import { byMode, clamp, createSurface, painted, shaded, smoothstep } from './surface'
-import type { TSceneMode, TSurface } from './surface'
+import { byLook, clamp, createSurface, painted, panAt, shaded, smoothstep } from './surface'
+import type { TLook, TSurface } from './surface'
 
 const TURN = Math.PI * 2
 const RIDGE_STEP = 5
@@ -26,9 +26,12 @@ const PALETTES = {
 	light: { paper: [243, 237, 222], fibre: [-16, -18, -24], ink: '24, 24, 30', mist: [246, 241, 228], sun: ['rgba(206, 44, 34, 0.94)', 'rgba(222, 74, 54, 0.86)'], sunPlace: { x: 0.7, y: 0.27, radius: 0.105 } },
 	dark: { paper: [17, 18, 23], fibre: [14, 14, 17], ink: '196, 202, 214', mist: [19, 20, 26], sun: ['rgba(214, 48, 38, 0.95)', 'rgba(160, 26, 26, 0.9)'], sunPlace: { x: 0.7, y: 0.27, radius: 0.105 } },
 } as const
+const ANCHORS = { dark: '#c8322a', light: '#c8322a' } as const
 
-function paintPaper(mode: TSceneMode, width: number, height: number): TSurface['canvas'] {
-	const palette = PALETTES[mode]
+type TSceneLook = TLook<typeof PALETTES>
+
+function paintPaper(look: TSceneLook, width: number, height: number): TSurface['canvas'] {
+	const palette = look.palette
 	const noise = new ValueNoise(55)
 	const random = new Random(9)
 	const grain = shaded(320, 200, (horizontal, vertical) => {
@@ -55,9 +58,9 @@ function paintPaper(mode: TSceneMode, width: number, height: number): TSurface['
 	})
 }
 
-function paintRidge(index: number, mode: TSceneMode, width: number, height: number): TSurface['canvas'] {
+function paintRidge(index: number, look: TSceneLook, width: number, height: number): TSurface['canvas'] {
 	const ridge = RIDGES[index]
-	const palette = PALETTES[mode]
+	const palette = look.palette
 	const noise = new ValueNoise(ridge.seed)
 	const margin = width * 0.03
 	const span = width + margin * 2
@@ -109,8 +112,8 @@ function paintRidge(index: number, mode: TSceneMode, width: number, height: numb
 	})
 }
 
-function paintSun(mode: TSceneMode, radius: number): TSurface['canvas'] {
-	const { sun } = PALETTES[mode]
+function paintSun(look: TSceneLook, radius: number): TSurface['canvas'] {
+	const { sun } = look.palette
 	const side = radius * 2.4
 	const noise = new ValueNoise(3)
 	return painted(side, side, (context) => {
@@ -133,9 +136,9 @@ function paintSun(mode: TSceneMode, radius: number): TSurface['canvas'] {
 	})
 }
 
-function paintMist(mode: TSceneMode): TSurface['canvas'] {
+function paintMist(look: TSceneLook): TSurface['canvas'] {
 	const noise = new ValueNoise(71)
-	const { mist } = PALETTES[mode]
+	const { mist } = look.palette
 	return shaded(MIST_SIZE.width, MIST_SIZE.height, (horizontal, vertical) => {
 		const wrapped = Math.min(horizontal, 1 - horizontal) * 2
 		const cloud = noise.fractal(wrapped * 3, vertical * 2.5, { octaves: 4 })
@@ -157,7 +160,7 @@ function paintLeaf(context: TCanvasContext, x: number, y: number, angle: number,
 
 export const ink: TCanvasProgram = {
 	scale: 0.9,
-	create: ({ width, height }) => {
+	create: ({ width, height }, emit) => {
 		const random = new Random(18)
 		const noise = new ValueNoise(6)
 		const unit = Math.min(width, height)
@@ -168,12 +171,12 @@ export const ink: TCanvasProgram = {
 		}))
 		const blots: { readonly x: number; readonly y: number; readonly radius: number; readonly seed: number; age: number }[] = []
 		const view = { x: 0 }
-		const scene = byMode((mode) => ({
-			palette: PALETTES[mode],
-			paper: paintPaper(mode, width, height),
-			ridges: RIDGES.map((_ridge, index) => paintRidge(index, mode, width, height)),
-			sun: paintSun(mode, unit * PALETTES[mode].sunPlace.radius),
-			mist: paintMist(mode),
+		const scene = byLook(PALETTES, ANCHORS, (look) => ({
+			palette: look.palette,
+			paper: paintPaper(look, width, height),
+			ridges: RIDGES.map((_ridge, index) => paintRidge(index, look, width, height)),
+			sun: paintSun(look, unit * look.palette.sunPlace.radius),
+			mist: paintMist(look),
 			blotSurface: createSurface(WASH_WIDTH, WASH_WIDTH),
 		}))
 		type TScene = ReturnType<typeof scene>
@@ -262,6 +265,7 @@ export const ink: TCanvasProgram = {
 
 		return {
 			pointerDown: (point) => {
+				emit?.('drip', { pan: panAt(point.x, width) })
 				blots.push({ ...point, radius: unit * (0.05 + random.uniform() * 0.05), seed: random.uniform() * 100, age: 0 })
 				if (blots.length > 6) blots.shift()
 			},

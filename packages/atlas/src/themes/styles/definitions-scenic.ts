@@ -1,4 +1,5 @@
 import { COMMON_ADJUSTMENTS, FRONT_BLUR_ONLY, ROUNDNESS } from '../adjustments'
+import { followAccent } from '../accent'
 import { createDeskStyle } from '../style-factory'
 
 export const RAIN = createDeskStyle({
@@ -90,7 +91,7 @@ export const DECO = createDeskStyle({
 	tones: { background: { dark: 6, light: 90 }, surface: { dark: 9, light: 97 }, raised: { dark: 15, light: 100 }, outline: { dark: 60, light: 48 }, accent: { dark: 76, light: 40 }, onBackground: { dark: 94, light: 14 }, onSurface: { dark: 93, light: 14 }, muted: { dark: 72, light: 40 } },
 	adjustments: COMMON_ADJUSTMENTS,
 	decorate: ({ mode, color }) => {
-		const gold = mode === 'dark' ? ['#8a6426', '#f0cd84', '#b98a3a'] : ['#80581a', '#c99a45', '#80581a']
+		const gold = (mode === 'dark' ? ['#8a6426', '#f0cd84', '#b98a3a'] : ['#80581a', '#c99a45', '#80581a']).map((shade) => followAccent(shade))
 		return {
 			'window-bg': color('surface'),
 			'titlebar-bg': 'transparent',
@@ -161,7 +162,7 @@ export const STAINED = createDeskStyle({
 		'card-bg': color('raised', 0.6),
 		'control-bg': color('raised'),
 		font: "'Alegreya Sans', 'Gill Sans', 'Optima', system-ui, sans-serif",
-		'jewel-strip': 'linear-gradient(90deg, #b81f38 0 14%, #17171d 0 14.6%, #1b4db4 0 31%, #17171d 0 31.6%, #d99a1c 0 42%, #17171d 0 42.6%, #128258 0 58%, #17171d 0 58.6%, #6f2aa0 0 73%, #17171d 0 73.6%, #1488ae 0 87%, #17171d 0 87.6%, #cf5f1e 0)',
+		'jewel-strip': `linear-gradient(90deg, ${followAccent('#b81f38')} 0 14%, #17171d 0 14.6%, ${followAccent('#1b4db4')} 0 31%, #17171d 0 31.6%, ${followAccent('#d99a1c')} 0 42%, #17171d 0 42.6%, ${followAccent('#128258')} 0 58%, #17171d 0 58.6%, ${followAccent('#6f2aa0')} 0 73%, #17171d 0 73.6%, ${followAccent('#1488ae')} 0 87%, #17171d 0 87.6%, ${followAccent('#cf5f1e')} 0)`,
 	}),
 	backdrop: 'stained',
 	frame: 'stained',
@@ -177,8 +178,8 @@ export const CLOCK = createDeskStyle({
 	tones: { background: { dark: 7, light: 88 }, surface: { dark: 12, light: 97 }, raised: { dark: 19, light: 100 }, outline: { dark: 46, light: 54 }, accent: { dark: 79, light: 40 }, onBackground: { dark: 95, light: 12 }, onSurface: { dark: 94, light: 13 }, muted: { dark: 73, light: 39 } },
 	adjustments: COMMON_ADJUSTMENTS,
 	decorate: ({ mode, color }) => {
-		const gold = mode === 'dark' ? ['#6b3f12', '#ffe29a', '#b87a28'] : ['#7a4a14', '#dcae55', '#8a5818']
-		const flame = mode === 'dark' ? 'rgba(255, 140, 50, 0.3)' : 'rgba(196, 116, 30, 0.22)'
+		const gold = (mode === 'dark' ? ['#6b3f12', '#ffe29a', '#b87a28'] : ['#7a4a14', '#dcae55', '#8a5818']).map((shade) => followAccent(shade))
+		const flame = mode === 'dark' ? followAccent('#ff8c32', 0.3) : followAccent('#c4741e', 0.22)
 		return {
 			'window-bg': color('surface'),
 			'titlebar-bg': 'transparent',

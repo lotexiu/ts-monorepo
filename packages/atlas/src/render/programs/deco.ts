@@ -1,16 +1,19 @@
 import { Random } from '@lotexiu/typescript'
 import type { TCanvasContext, TCanvasProgram } from '@lotexiu/dom'
-import { byMode, clamp, glowSprite, painted, withAlpha } from './surface'
-import type { TSceneMode, TSurface } from './surface'
+import { byLook, clamp, glowSprite, painted, panAt, withAlpha } from './surface'
+import type { TLook, TSurface } from './surface'
 
 const TURN = Math.PI * 2
 const RAY_COUNT = 44
 const SPARK_COUNT = 34
 const GLEAM_SECONDS = 11
 const PALETTES = {
-	dark: { sky: ['#07080c', '#11131b', '#1c1a1c'], gold: ['#6e4e1c', '#d9aa55', '#fff0bd', '#c08f3c', '#7a5720'], goldRgb: '232, 190, 104', ray: 'rgba(232, 190, 104, 0.085)', tower: ['#0b0c12', '#15161f'], scale: 'rgba(222, 178, 92, 0.2)', beam: 'rgba(255, 232, 170, 0.15)', spark: 'rgba(255, 226, 150, 0.9)', sparkCore: '#fffbe8' },
-	light: { sky: ['#f7f0e0', '#f3e8d0', '#ead9b8'], gold: ['#7a5418', '#b9852f', '#e3b964', '#a87526', '#6f4b13'], goldRgb: '158, 112, 36', ray: 'rgba(170, 122, 42, 0.12)', tower: ['#0f3b3a', '#1b5350'], scale: 'rgba(150, 104, 30, 0.26)', beam: 'rgba(255, 255, 255, 0.42)', spark: 'rgba(206, 156, 60, 0.8)', sparkCore: '#fff6dc' },
+	dark: { sky: ['#07080c', '#11131b', '#1c1a1c'], gold: ['#6e4e1c', '#d9aa55', '#fff0bd', '#c08f3c', '#7a5720'], goldRgb: '232, 190, 104', windowRgb: '232, 190, 104', ray: 'rgba(232, 190, 104, 0.085)', tower: ['#0b0c12', '#15161f'], scale: 'rgba(222, 178, 92, 0.2)', beam: 'rgba(255, 232, 170, 0.15)', spark: 'rgba(255, 226, 150, 0.9)', sparkCore: '#fffbe8' },
+	light: { sky: ['#f7f0e0', '#f3e8d0', '#ead9b8'], gold: ['#7a5418', '#b9852f', '#e3b964', '#a87526', '#6f4b13'], goldRgb: '158, 112, 36', windowRgb: '255, 224, 150', ray: 'rgba(170, 122, 42, 0.12)', tower: ['#0f3b3a', '#1b5350'], scale: 'rgba(150, 104, 30, 0.26)', beam: 'rgba(255, 255, 255, 0.42)', spark: 'rgba(206, 156, 60, 0.8)', sparkCore: '#fff6dc' },
 } as const
+const ANCHORS = { dark: '#d9aa55', light: '#b9852f' } as const
+
+type TSceneLook = TLook<typeof PALETTES>
 const TOWERS = [
 	{ x: 0.5, width: 0.115, height: 0.74, tiers: 6, spire: 0.15 },
 	{ x: 0.385, width: 0.09, height: 0.5, tiers: 4, spire: 0.06 },
@@ -23,14 +26,14 @@ const TOWERS = [
 
 type TWindow = { readonly x: number; readonly y: number; readonly width: number; readonly height: number; readonly phase: number; readonly lit: boolean }
 
-function goldGradient(context: TCanvasContext, mode: TSceneMode, startX: number, startY: number, endX: number, endY: number): CanvasGradient {
+function goldGradient(context: TCanvasContext, look: TSceneLook, startX: number, startY: number, endX: number, endY: number): CanvasGradient {
 	const gradient = context.createLinearGradient(startX, startY, endX, endY)
-	PALETTES[mode].gold.forEach((color, index, all) => gradient.addColorStop(index / (all.length - 1), color))
+	look.palette.gold.forEach((color, index, all) => gradient.addColorStop(index / (all.length - 1), color))
 	return gradient
 }
 
-function paintSky(mode: TSceneMode, width: number, height: number): TSurface['canvas'] {
-	const palette = PALETTES[mode]
+function paintSky(look: TSceneLook, width: number, height: number): TSurface['canvas'] {
+	const palette = look.palette
 	return painted(width, height, (context) => {
 		const sky = context.createLinearGradient(0, 0, 0, height)
 		palette.sky.forEach((color, index) => sky.addColorStop(index / 2, color))
@@ -45,8 +48,8 @@ function paintSky(mode: TSceneMode, width: number, height: number): TSurface['ca
 	})
 }
 
-function paintRays(mode: TSceneMode, side: number): TSurface['canvas'] {
-	const palette = PALETTES[mode]
+function paintRays(look: TSceneLook, side: number): TSurface['canvas'] {
+	const palette = look.palette
 	return painted(side, side, (context) => {
 		const middle = side / 2
 		for (let ray = 0; ray < RAY_COUNT; ray++) {
@@ -62,8 +65,8 @@ function paintRays(mode: TSceneMode, side: number): TSurface['canvas'] {
 	})
 }
 
-function paintScales(mode: TSceneMode, width: number, height: number): TSurface['canvas'] {
-	const palette = PALETTES[mode]
+function paintScales(look: TSceneLook, width: number, height: number): TSurface['canvas'] {
+	const palette = look.palette
 	const radius = Math.min(width, height) * 0.052
 	return painted(width, height, (context) => {
 		context.strokeStyle = palette.scale
@@ -87,8 +90,8 @@ function paintScales(mode: TSceneMode, width: number, height: number): TSurface[
 	})
 }
 
-function buildSkyline(mode: TSceneMode, width: number, height: number): { readonly canvas: TSurface['canvas']; readonly outline: TSurface['canvas']; readonly windows: readonly TWindow[] } {
-	const palette = PALETTES[mode]
+function buildSkyline(look: TSceneLook, width: number, height: number): { readonly canvas: TSurface['canvas']; readonly outline: TSurface['canvas']; readonly windows: readonly TWindow[] } {
+	const palette = look.palette
 	const random = new Random(1925)
 	const windows: TWindow[] = []
 	const unit = Math.min(width, height)
@@ -131,7 +134,7 @@ function buildSkyline(mode: TSceneMode, width: number, height: number): { readon
 			outlineContext.globalCompositeOperation = 'destination-out'
 			outlineContext.fill(silhouette)
 			outlineContext.restore()
-			outlineContext.strokeStyle = goldGradient(outlineContext, mode, centerX - baseWidth / 2, height - towerHeight, centerX + baseWidth / 2, height)
+			outlineContext.strokeStyle = goldGradient(outlineContext, look, centerX - baseWidth / 2, height - towerHeight, centerX + baseWidth / 2, height)
 			outlineContext.lineWidth = Math.max(1.2, unit * 0.0022)
 			outlineContext.lineJoin = 'miter'
 			outlineContext.stroke(silhouette)
@@ -158,21 +161,20 @@ function buildSkyline(mode: TSceneMode, width: number, height: number): { readon
 
 export const deco: TCanvasProgram = {
 	scale: 1,
-	create: ({ width, height }) => {
+	create: ({ width, height }, emit) => {
 		const random = new Random(29)
 		const unit = Math.min(width, height)
 		const sparks = Array.from({ length: SPARK_COUNT }, () => ({ x: random.uniform(), offset: random.uniform(), speed: 0.012 + random.uniform() * 0.024, size: unit * (0.006 + random.uniform() ** 2 * 0.02), phase: random.uniform() * TURN }))
 		const raySide = Math.hypot(width / 2, height) * 2
 		const bursts: { readonly x: number; readonly y: number; age: number }[] = []
 		let aim = 0
-		const scene = byMode((mode) => ({
-			mode,
-			palette: PALETTES[mode],
-			sky: paintSky(mode, width, height),
-			rays: paintRays(mode, Math.min(1400, raySide)),
-			scales: paintScales(mode, width, height),
-			skyline: buildSkyline(mode, width, height),
-			spark: glowSprite(48, PALETTES[mode].spark, PALETTES[mode].sparkCore, 0.1),
+		const scene = byLook(PALETTES, ANCHORS, (look) => ({
+			palette: look.palette,
+			sky: paintSky(look, width, height),
+			rays: paintRays(look, Math.min(1400, raySide)),
+			scales: paintScales(look, width, height),
+			skyline: buildSkyline(look, width, height),
+			spark: glowSprite(48, look.palette.spark, look.palette.sparkCore, 0.1),
 			gleam: painted(width, height, () => {}),
 		}))
 		type TScene = ReturnType<typeof scene>
@@ -237,6 +239,7 @@ export const deco: TCanvasProgram = {
 
 		return {
 			pointerDown: (point) => {
+				emit?.('burst', { pan: panAt(point.x, width) })
 				bursts.push({ ...point, age: 0 })
 			},
 			frame: ({ context, seconds, deltaSeconds, pointer, settings }) => {
@@ -253,7 +256,7 @@ export const deco: TCanvasProgram = {
 				drawBeam(context, width * 0.24, 0.32 + Math.sin(seconds * 0.21) * 0.34 + aim, current)
 				drawBeam(context, width * 0.76, -0.32 + Math.sin(seconds * 0.17 + 2) * 0.34 + aim, current)
 				context.drawImage(current.skyline.canvas, 0, 0)
-				context.fillStyle = `rgba(${current.mode === 'dark' ? current.palette.goldRgb : '255, 224, 150'}, 1)`
+				context.fillStyle = `rgba(${current.palette.windowRgb}, 1)`
 				current.skyline.windows.forEach((pane) => {
 					const shimmer = Math.sin(seconds * 0.35 + pane.phase)
 					context.globalAlpha = pane.lit ? 0.5 + 0.22 * shimmer : 0.07 + clamp(shimmer - 0.94) * 8

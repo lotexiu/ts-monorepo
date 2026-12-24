@@ -1,7 +1,7 @@
 import { Random, ValueNoise } from '@lotexiu/typescript'
 import type { TCanvasContext, TCanvasProgram } from '@lotexiu/dom'
-import { byMode, glowSprite, painted, withAlpha } from './surface'
-import type { TSceneMode, TSurface } from './surface'
+import { byLook, glowSprite, painted, panAt, withAlpha } from './surface'
+import type { TLook, TSurface } from './surface'
 
 const TURN = Math.PI * 2
 const WAVE_STEP = 12
@@ -20,9 +20,12 @@ const PALETTES = {
 		ray: 'rgba(255, 255, 255, 0.11)', fish: 'rgba(12, 74, 116, 0.5)', bubble: 'rgba(255, 255, 255, 0.85)', sand: ['#d9c79a', '#8fb7a6'], weed: 'rgba(16, 96, 104, 0.7)', plankton: 'rgba(255, 255, 255, 0.85)',
 	},
 } as const
+const ANCHORS = { dark: '#0c5a80', light: '#36a9d0' } as const
 
-function paintBackdrop(mode: TSceneMode, width: number, height: number): TSurface['canvas'] {
-	const palette = PALETTES[mode]
+type TSceneLook = TLook<typeof PALETTES>
+
+function paintBackdrop(look: TSceneLook, width: number, height: number): TSurface['canvas'] {
+	const palette = look.palette
 	const noise = new ValueNoise(4)
 	const random = new Random(61)
 	const unit = Math.min(width, height)
@@ -86,7 +89,7 @@ function paintBubble(color: string): TSurface['canvas'] {
 
 export const ocean: TCanvasProgram = {
 	scale: 0.8,
-	create: ({ width, height }) => {
+	create: ({ width, height }, emit) => {
 		const noise = new ValueNoise(31)
 		const random = new Random(9)
 		const unit = Math.min(width, height)
@@ -97,7 +100,7 @@ export const ocean: TCanvasProgram = {
 		const fish = Array.from({ length: FISH_COUNT }, () => ({ x: width * (0.2 + random.uniform() * 0.3), y: height * (0.5 + random.uniform() * 0.2), speedX: unit * 0.09, speedY: 0, size: unit * (0.013 + random.uniform() * 0.013), phase: random.uniform() * TURN, slotX: random.normal(0, 0.11), slotY: random.normal(0, 0.06) }))
 		const weeds = Array.from({ length: 22 }, () => ({ x: random.uniform() * width, length: unit * (0.07 + random.uniform() * 0.17), thickness: unit * (0.004 + random.uniform() * 0.006), phase: random.uniform() * TURN }))
 		const rays = Array.from({ length: RAY_COUNT }, () => ({ x: random.uniform() * 1.2 - 0.1, breadth: 0.03 + random.uniform() * 0.06, phase: random.uniform() * TURN, speed: 0.18 + random.uniform() * 0.25 }))
-		const scene = byMode((mode) => ({ palette: PALETTES[mode], backdrop: paintBackdrop(mode, width, height), bubble: paintBubble(PALETTES[mode].bubble), glow: glowSprite(32, PALETTES[mode].plankton, PALETTES[mode].plankton) }))
+		const scene = byLook(PALETTES, ANCHORS, (look) => ({ palette: look.palette, backdrop: paintBackdrop(look, width, height), bubble: paintBubble(look.palette.bubble), glow: glowSprite(32, look.palette.plankton, look.palette.plankton) }))
 		type TScene = ReturnType<typeof scene>
 
 		const waveAt = (x: number, seconds: number, layer: number) => level + unit * (layer * 0.022 + (noise.at((x / width) * (5 + layer * 2) + seconds * (layer === 0 ? 0.22 : -0.3), layer * 9) - 0.5) * 0.055 + (noise.at((x / width) * 17 - seconds * 0.5, layer * 5 + 3) - 0.5) * 0.014)
@@ -191,6 +194,7 @@ export const ocean: TCanvasProgram = {
 
 		return {
 			pointerDown: (point) => {
+				emit?.('bubbles', { pan: panAt(point.x, width) })
 				for (let index = 0; index < 8; index++) {
 					const bubble = bubbles[random.int(0, bubbles.length - 1)]
 					bubble.x = point.x / width + (random.uniform() - 0.5) * 0.02

@@ -1,7 +1,8 @@
 import { EasingUtils, FrameUtils, ValueNoise } from '@lotexiu/typescript'
 import type { TPoint } from '@lotexiu/typescript'
 import type { TCanvasContext, TCanvasProgram } from '@lotexiu/dom'
-import { byMode, clamp, createSurface, mix } from './surface'
+import { byLook, clamp, createSurface, mix, panAt } from './surface'
+import type { TLook } from './surface'
 
 const CELL_PIXELS = 15
 const FINE_PIXELS = CELL_PIXELS / 2
@@ -21,6 +22,9 @@ const PALETTES = {
 	dark: { low: [9, 24, 34], high: [52, 82, 74], shade: 1.5, line: 'rgba(122, 196, 180, 0.3)', indexLine: 'rgba(150, 224, 204, 0.62)', grid: 'rgba(140, 200, 210, 0.07)', label: 'rgba(182, 238, 222, 0.85)', labelBack: 'rgba(18, 36, 42, 0.92)', trail: 'rgba(255, 158, 84, 0.95)', hiker: '#ffd9a8' },
 	light: { low: [206, 228, 206], high: [255, 240, 214], shade: 0.9, line: 'rgba(158, 106, 58, 0.36)', indexLine: 'rgba(140, 84, 40, 0.72)', grid: 'rgba(60, 110, 150, 0.13)', label: 'rgba(110, 62, 26, 0.95)', labelBack: 'rgba(242, 236, 212, 0.92)', trail: 'rgba(206, 50, 40, 0.95)', hiker: '#ffffff' },
 } as const
+const ANCHORS = { dark: '#2a4a4e', light: '#6a9c86' } as const
+
+type TSceneLook = TLook<typeof PALETTES>
 const TRAIL_STOPS: readonly TPoint[] = [{ x: 0.12, y: 0.78 }, { x: 0.24, y: 0.6 }, { x: 0.34, y: 0.66 }, { x: 0.44, y: 0.46 }, { x: 0.56, y: 0.5 }, { x: 0.66, y: 0.32 }, { x: 0.78, y: 0.36 }, { x: 0.88, y: 0.18 }]
 
 function curveAt(stops: readonly TPoint[], progress: number): TPoint {
@@ -37,7 +41,7 @@ function curveAt(stops: readonly TPoint[], progress: number): TPoint {
 
 export const contour: TCanvasProgram = {
 	scale: 0.9,
-	create: ({ width, height }) => {
+	create: ({ width, height }, emit) => {
 		const noise = new ValueNoise(90)
 		const unit = Math.min(width, height)
 		const columns = Math.ceil(width / CELL_PIXELS) + 2
@@ -45,7 +49,7 @@ export const contour: TCanvasProgram = {
 		const heights = new Float32Array(columns * rows)
 		const pulses: { readonly x: number; readonly y: number; age: number }[] = []
 		const hill = { x: width / 2, y: height / 2, strength: 0 }
-		const scene = byMode((mode) => PALETTES[mode])
+		const scene = byLook(PALETTES, ANCHORS, (look) => look.palette)
 		const fineColumns = columns * 2 - 1
 		const fineRows = rows * 2 - 1
 		const fineHeights = new Float32Array(fineColumns * fineRows)
@@ -78,7 +82,7 @@ export const contour: TCanvasProgram = {
 			}
 		}
 
-		const shadeRelief = (palette: (typeof PALETTES)['dark' | 'light']) => {
+		const shadeRelief = (palette: TSceneLook['palette']) => {
 			for (let row = 0; row < rows; row++) {
 				for (let column = 0; column < columns; column++) {
 					const offset = row * columns + column
@@ -173,7 +177,7 @@ export const contour: TCanvasProgram = {
 			return places
 		}
 
-		const drawTerrain = (context: TCanvasContext, palette: (typeof PALETTES)['dark' | 'light'], seconds: number) => {
+		const drawTerrain = (context: TCanvasContext, palette: TSceneLook['palette'], seconds: number) => {
 			measure(seconds)
 			shadeRelief(palette)
 			context.imageSmoothingQuality = 'high'
@@ -212,6 +216,7 @@ export const contour: TCanvasProgram = {
 
 		return {
 			pointerDown: (point) => {
+				emit?.('pulse', { pan: panAt(point.x, width) })
 				pulses.push({ ...point, age: 0 })
 				if (pulses.length > 4) pulses.shift()
 			},

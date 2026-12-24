@@ -1,8 +1,8 @@
 import { Random, ValueNoise } from '@lotexiu/typescript'
 import type { TPoint } from '@lotexiu/typescript'
 import type { TCanvasContext, TCanvasProgram } from '@lotexiu/dom'
-import { byMode, clamp, createSurface, mix, painted, shaded } from './surface'
-import type { TSceneMode, TSurface } from './surface'
+import { byLook, clamp, createSurface, mix, painted, panAt, shaded } from './surface'
+import type { TLook, TSurface } from './surface'
 
 const TURN = Math.PI * 2
 const JEWELS = [[214, 32, 58], [24, 74, 196], [246, 176, 30], [16, 142, 96], [122, 44, 178], [18, 150, 196], [236, 106, 34]] as const
@@ -25,6 +25,9 @@ const PALETTES = {
 		base: 0.7, reach: 0.46, glow: 'rgba(255, 246, 214, 0.42)', core: 0.4, rim: 0.72, clear: 0.42, texture: 0.85,
 	},
 } as const
+const ANCHORS = { dark: '#184ac4', light: '#184ac4' } as const
+
+type TSceneLook = TLook<typeof PALETTES>
 const TEXTURE = { width: 420, height: 300 }
 const OUTSIDE = { width: 220, height: 130 }
 const REFRACTION = 0.09
@@ -108,8 +111,8 @@ function buildLattice(width: number, height: number, center: TPoint, radius: num
 	return panes
 }
 
-function paintOutside(mode: TSceneMode, noise: ValueNoise): TSurface['canvas'] {
-	const palette = PALETTES[mode]
+function paintOutside(look: TSceneLook, noise: ValueNoise): TSurface['canvas'] {
+	const palette = look.palette
 	const { width, height } = OUTSIDE
 	return painted(width, height, (context) => {
 		const sky = context.createLinearGradient(0, 0, 0, height)
@@ -158,17 +161,18 @@ function paintBubbles(context: TCanvasContext, pane: TPane, random: Random, unit
 	}
 }
 
-function paintGlass(mode: TSceneMode, width: number, height: number, panes: readonly TPane[], noise: ValueNoise): TSurface['canvas'] {
-	const palette = PALETTES[mode]
+function paintGlass(look: TSceneLook, width: number, height: number, panes: readonly TPane[], noise: ValueNoise): TSurface['canvas'] {
+	const palette = look.palette
 	const random = new Random(77)
 	const unit = Math.min(width, height)
-	const outside = paintOutside(mode, noise)
+	const outside = paintOutside(look, noise)
 	const ripples = paintRipples(noise)
 	return painted(width, height, (context) => {
 		context.imageSmoothingQuality = 'high'
 		context.lineJoin = 'round'
 		panes.forEach((pane) => {
-			const { center, reach, color } = pane
+			const { center, reach } = pane
+			const color = look.recolor(pane.color)
 			const tint = (level: number, white: number, alpha: number) => `rgba(${color.map((channel) => Math.round(mix(channel * level, 255, white))).join(', ')}, ${alpha})`
 			context.save()
 			context.clip(pane.path)
@@ -207,8 +211,8 @@ function paintGlass(mode: TSceneMode, width: number, height: number, panes: read
 
 type TLeadGroup = { readonly panes: readonly TPane[]; readonly thickness: number; readonly joints: readonly TPoint[] }
 
-function paintLead(mode: TSceneMode, width: number, height: number, groups: readonly TLeadGroup[], center: TPoint, radius: number): TSurface['canvas'] {
-	const [shadow, metal, shine] = PALETTES[mode].lead
+function paintLead(look: TSceneLook, width: number, height: number, groups: readonly TLeadGroup[], center: TPoint, radius: number): TSurface['canvas'] {
+	const [shadow, metal, shine] = look.palette.lead
 	return painted(width, height, (context) => {
 		context.lineJoin = 'round'
 		const came = (paths: readonly Path2D[], thickness: number) => {
@@ -245,7 +249,7 @@ function paintLead(mode: TSceneMode, width: number, height: number, groups: read
 
 export const stained: TCanvasProgram = {
 	scale: 0.8,
-	create: ({ width, height }) => {
+	create: ({ width, height }, emit) => {
 		const random = new Random(1163)
 		const noise = new ValueNoise(48)
 		const unit = Math.min(width, height)
@@ -254,10 +258,10 @@ export const stained: TCanvasProgram = {
 		const lattice = buildLattice(width, height, center, radius, random)
 		const rose = buildRose(center, radius, random)
 		const joints = lattice.flatMap(({ center: middle }) => [{ x: middle.x, y: middle.y - (unit * LATTICE.height) / 2 }, { x: middle.x + (unit * LATTICE.width) / 2, y: middle.y }])
-		const scene = byMode((mode) => ({
-			palette: PALETTES[mode],
-			glass: paintGlass(mode, width, height, [...lattice, ...rose], noise),
-			lead: paintLead(mode, width, height, [{ panes: lattice, thickness: unit * 0.0066, joints }, { panes: rose, thickness: unit * 0.0088, joints: [] }], center, radius),
+		const scene = byLook(PALETTES, ANCHORS, (look) => ({
+			palette: look.palette,
+			glass: paintGlass(look, width, height, [...lattice, ...rose], noise),
+			lead: paintLead(look, width, height, [{ panes: lattice, thickness: unit * 0.0066, joints }, { panes: rose, thickness: unit * 0.0088, joints: [] }], center, radius),
 		}))
 		type TScene = ReturnType<typeof scene>
 		const shades = createSurface(width * SHADE_SCALE, height * SHADE_SCALE)
@@ -278,6 +282,7 @@ export const stained: TCanvasProgram = {
 
 		return {
 			pointerDown: (point) => {
+				emit?.('ring', { pan: panAt(point.x, width) })
 				for (const pane of [...rose, ...lattice]) pane.flash = Math.max(pane.flash, clamp(1 - Math.hypot(pane.center.x - point.x, pane.center.y - point.y) / (unit * 0.3)))
 			},
 			frame: ({ context, seconds, deltaSeconds, pointer, settings }) => {

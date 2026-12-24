@@ -1,7 +1,7 @@
 import { Random } from '@lotexiu/typescript'
 import type { TCanvasProgram } from '@lotexiu/dom'
-import { byMode, clamp, painted } from './surface'
-import type { TSceneMode } from './surface'
+import { byLook, clamp, painted } from './surface'
+import type { TLook } from './surface'
 
 const GLYPHS = 'ｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ0123456789ABCDEF<>/\\{}[]=+*'
 const CELL = 16
@@ -14,11 +14,14 @@ const PALETTES = {
 	dark: { back: '#010903', head: '#d9ffe0', trail: '#27d65a', glow: 'rgba(80, 255, 130, 0.5)' },
 	light: { back: '#eaf5ec', head: '#03401a', trail: '#13893c', glow: 'rgba(20, 140, 60, 0.18)' },
 }
+const ANCHORS = { dark: '#27d65a', light: '#13893c' } as const
+
+type TSceneLook = TLook<typeof PALETTES>
 
 type TDrop = { head: number; speed: number; trail: number }
 
-const glyphSheet = (mode: TSceneMode) => {
-	const palette = PALETTES[mode]
+const glyphSheet = (look: TSceneLook) => {
+	const palette = look.palette
 	return painted(GLYPHS.length * CELL * SHEET_SCALE, (SHADES + 1) * CELL * SHEET_SCALE, (context) => {
 		context.scale(SHEET_SCALE, SHEET_SCALE)
 		context.font = `${CELL - 1}px monospace`
@@ -43,7 +46,7 @@ export const terminal: TCanvasProgram = {
 		const glyphs = Uint8Array.from({ length: columns * rows }, () => random.int(0, GLYPHS.length - 1))
 		const renew = (drop: TDrop, head: number): TDrop => Object.assign(drop, { head, speed: random.range(SPEED.SLOWEST, SPEED.FASTEST), trail: random.range(TRAIL.SHORTEST, TRAIL.LONGEST) })
 		const drops = Array.from({ length: columns }, () => renew({ head: 0, speed: 0, trail: 0 }, random.range(-rows, rows)))
-		const sheet = byMode((mode) => ({ glyphs: glyphSheet(mode), back: PALETTES[mode].back }))
+		const sheet = byLook(PALETTES, ANCHORS, (look) => ({ glyphs: glyphSheet(look), back: look.palette.back }))
 		const side = CELL * SHEET_SCALE
 		let owedChanges = 0
 		return {

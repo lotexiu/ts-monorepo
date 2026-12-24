@@ -1,5 +1,5 @@
-.bg-glass { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(135deg, #1b1f4a 0%, #3b1d57 45%, #0e3a5c 100%); }
-[data-mode='light'] .bg-glass { background: linear-gradient(135deg, #cfe3ff 0%, #f1d8ff 50%, #ffe3d0 100%); }
+.bg-glass { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(135deg, oklch(from #1b1f4a l calc(c * var(--accent-strength)) calc(h + var(--accent-turn))) 0%, oklch(from #3b1d57 l calc(c * var(--accent-strength)) calc(h + var(--accent-turn))) 45%, oklch(from #0e3a5c l calc(c * var(--accent-strength)) calc(h + var(--accent-turn))) 100%); }
+[data-mode='light'] .bg-glass { background: linear-gradient(135deg, oklch(from #cfe3ff l calc(c * var(--accent-strength)) calc(h + var(--accent-turn))) 0%, oklch(from #f1d8ff l calc(c * var(--accent-strength)) calc(h + var(--accent-turn))) 50%, oklch(from #ffe3d0 l calc(c * var(--accent-strength)) calc(h + var(--accent-turn))) 100%); }
 [data-style='glass'] .window { border-radius: var(--glass-radius); }
 [data-style='glass'] .window[data-lod='live'] { backdrop-filter: blur(var(--blur)) saturate(190%); -webkit-backdrop-filter: blur(var(--blur)) saturate(190%); }
 [data-style='glass'] .window[data-state='maximized'] { border-radius: 0; }

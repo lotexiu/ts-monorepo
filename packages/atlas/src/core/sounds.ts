@@ -1,3 +1,4 @@
+import { audioContext } from '../audio/context'
 import { desk } from './desk'
 import { notificationShown } from './notifications'
 import { isBoolean, persistedSignal } from './persisted'
@@ -7,21 +8,19 @@ export const soundsEnabled = persistedSignal('atlas.sounds', false, isBoolean)
 const NOTE_SECONDS = 0.09
 const LOUDNESS = 0.08
 
-let context: AudioContext | null = null
-
 export function playTune(frequencies: readonly number[]): void {
 	if (!soundsEnabled()) return
-	context ??= new AudioContext()
-	void context.resume()
+	const context = audioContext()
+	if (context === undefined) return
 	frequencies.forEach((frequency, index) => {
-		const start = context!.currentTime + index * NOTE_SECONDS
-		const tone = context!.createOscillator()
-		const volume = context!.createGain()
+		const start = context.currentTime + index * NOTE_SECONDS
+		const tone = context.createOscillator()
+		const volume = context.createGain()
 		tone.type = 'triangle'
 		tone.frequency.value = frequency
 		volume.gain.setValueAtTime(LOUDNESS, start)
 		volume.gain.exponentialRampToValueAtTime(0.001, start + NOTE_SECONDS * 2)
-		tone.connect(volume).connect(context!.destination)
+		tone.connect(volume).connect(context.destination)
 		tone.start(start)
 		tone.stop(start + NOTE_SECONDS * 2)
 	})

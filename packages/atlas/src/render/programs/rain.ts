@@ -1,7 +1,7 @@
 import { Random, ValueNoise } from '@lotexiu/typescript'
 import type { TCanvasContext, TCanvasProgram } from '@lotexiu/dom'
-import { byMode, createSurface, glowSprite, mix, painted } from './surface'
-import type { TSceneMode, TSurface } from './surface'
+import { byLook, createSurface, glowSprite, mix, painted, panAt } from './surface'
+import type { TLook, TSurface } from './surface'
 
 const TURN = Math.PI * 2
 const LIGHT_COUNT = 90
@@ -21,11 +21,14 @@ const PALETTES = {
 		mist: 'rgb(255, 255, 255)', mistAlpha: 0.34, lightAlpha: 0.85, blend: 'source-over', dropEdge: 'rgba(58, 78, 102, 0.42)', dropShine: 'rgba(255, 255, 255, 0.95)', dropFill: 'rgba(255, 255, 255, 0.28)',
 	},
 } as const
+const ANCHORS = { dark: '#16233a', light: '#7f9dbe' } as const
+
+type TSceneLook = TLook<typeof PALETTES>
 
 type TRunner = { x: number; y: number; radius: number; speed: number; seed: number; sinceTrail: number }
 
-function paintCity(mode: TSceneMode, width: number, height: number): TSurface['canvas'] {
-	const palette = PALETTES[mode]
+function paintCity(look: TSceneLook, width: number, height: number): TSurface['canvas'] {
+	const palette = look.palette
 	const random = new Random(204)
 	const small = painted(width / BLUR_FACTOR, height / BLUR_FACTOR, (context) => {
 		context.scale(1 / BLUR_FACTOR, 1 / BLUR_FACTOR)
@@ -62,8 +65,8 @@ function paintDisc(color: string): TSurface['canvas'] {
 	})
 }
 
-function paintDrop(mode: TSceneMode): TSurface['canvas'] {
-	const palette = PALETTES[mode]
+function paintDrop(look: TSceneLook): TSurface['canvas'] {
+	const palette = look.palette
 	const size = 64
 	return painted(size, size, (context) => {
 		const middle = size / 2
@@ -92,7 +95,7 @@ function paintDrop(mode: TSceneMode): TSurface['canvas'] {
 
 export const rain: TCanvasProgram = {
 	scale: 0.75,
-	create: ({ width, height }) => {
+	create: ({ width, height }, emit) => {
 		const random = new Random(31)
 		const noise = new ValueNoise(12)
 		const unit = Math.min(width, height)
@@ -104,18 +107,18 @@ export const rain: TCanvasProgram = {
 		const lenses = Array.from({ length: LENS_COUNT }, () => ({ x: random.uniform() * width, y: random.uniform() * height, radius: unit * (0.008 + random.uniform() ** 2 * 0.012) }))
 		const spawn = (scattered: boolean): TRunner => ({ x: random.uniform() * width, y: scattered ? random.uniform() * height : -20, radius: unit * (0.008 + random.uniform() * 0.009), speed: 0.4 + random.uniform(), seed: random.uniform() * 200, sinceTrail: 0 })
 		const runners = Array.from({ length: RUNNER_COUNT }, () => spawn(true))
-		const scene = byMode((mode) => {
-			const drop = paintDrop(mode)
+		const scene = byLook(PALETTES, ANCHORS, (look) => {
+			const drop = paintDrop(look)
 			const beads = createSurface(width, height)
 			const wet = createSurface(width / 2, height / 2)
 			wet.context.scale(0.5, 0.5)
-			wet.context.fillStyle = PALETTES[mode].mist
+			wet.context.fillStyle = look.palette.mist
 			wet.context.fillRect(0, 0, width, height)
 			for (let index = 0; index < BEAD_COUNT; index++) {
 				const radius = beadRadius()
 				beads.context.drawImage(drop, random.uniform() * width - radius, random.uniform() * height - radius, radius * 2, radius * 2.2)
 			}
-			return { palette: PALETTES[mode], city: paintCity(mode, width, height), discs: PALETTES[mode].lights.map(paintDisc), halos: PALETTES[mode].lights.map((color) => glowSprite(64, color, color, 0.1)), drop, beads, wet, mirror: createSurface(width / 8, height / 8) }
+			return { palette: look.palette, city: paintCity(look, width, height), discs: look.palette.lights.map(paintDisc), halos: look.palette.lights.map((color) => glowSprite(64, color, color, 0.1)), drop, beads, wet, mirror: createSurface(width / 8, height / 8) }
 		})
 		type TScene = ReturnType<typeof scene>
 
@@ -191,6 +194,7 @@ export const rain: TCanvasProgram = {
 
 		return {
 			pointerDown: (point) => {
+				emit?.('drop', { pan: panAt(point.x, width) })
 				Object.assign(runners[random.int(0, runners.length - 1)], { ...spawn(false), x: point.x, y: point.y, radius: unit * 0.017, speed: 1.6 })
 			},
 			frame: ({ context, seconds, deltaSeconds, settings, animated }) => {

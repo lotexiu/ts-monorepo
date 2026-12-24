@@ -32,6 +32,7 @@ export const CUTOUT = createDeskStyle({
 	description: 'Um mundo de papel recortado: bordas brancas, sombras chapadas, janelas que se desdobram e colinas em camadas.',
 	inspiration: 'Paper Mario, livros pop-up',
 	seed: '#e8590c',
+	anchor: '#7fc8a9',
 	neutralChroma: 0.03,
 	tones: { background: { dark: 22, light: 86 }, surface: { dark: 24, light: 97 }, raised: { dark: 32, light: 100 }, outline: { dark: 52, light: 70 }, accent: { dark: 72, light: 52 }, onBackground: { dark: 97, light: 12 }, onSurface: { dark: 95, light: 14 }, muted: { dark: 76, light: 40 } },
 	adjustments: COMMON_ADJUSTMENTS,

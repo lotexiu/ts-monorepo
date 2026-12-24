@@ -20,6 +20,7 @@ export type TStyleSpec = {
 	readonly description: string
 	readonly inspiration: string
 	readonly seed: string
+	readonly anchor?: string
 	readonly neutralChroma: number
 	readonly tones: TPresetTones
 	readonly adjustments: TAdjustmentDefinitions
@@ -30,6 +31,7 @@ export type TStyleSpec = {
 
 export type TStyleInfo = {
 	readonly id: string
+	readonly seed: string
 	readonly label: string
 	readonly description: string
 	readonly inspiration: string

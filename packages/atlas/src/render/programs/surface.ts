@@ -1,4 +1,5 @@
 import type { TCanvasContext, TCanvasSettings } from '@lotexiu/dom'
+import { describeHex, shiftColors } from '../color-shift'
 import { isLightMode } from './mode'
 
 export type TSurface = { readonly canvas: HTMLCanvasElement | OffscreenCanvas; readonly context: TCanvasContext }
@@ -36,15 +37,25 @@ export function shaded(width: number, height: number, shade: (horizontal: number
 	})
 }
 
-export function sceneModeOf(settings: TCanvasSettings): TSceneMode {
-	return isLightMode(settings) ? 'light' : 'dark'
+export type TLook<Palettes extends Readonly<Record<TSceneMode, unknown>>> = {
+	readonly mode: TSceneMode
+	readonly palette: Palettes[TSceneMode]
+	readonly recolor: <Value>(value: Value) => Value
 }
 
-export function byMode<Scene>(build: (mode: TSceneMode) => Scene): (settings: TCanvasSettings) => Scene {
-	let current: { readonly mode: TSceneMode; readonly scene: Scene } | undefined
+const keepColors = <Value>(value: Value): Value => value
+
+export function byLook<const Palettes extends Readonly<Record<TSceneMode, unknown>>, Scene>(palettes: Palettes, anchors: Readonly<Record<TSceneMode, string>>, build: (look: TLook<Palettes>) => Scene): (settings: TCanvasSettings) => Scene {
+	let current: { readonly key: string; readonly scene: Scene } | undefined
 	return (settings) => {
-		const mode = sceneModeOf(settings)
-		if (current?.mode !== mode) current = { mode, scene: build(mode) }
+		const mode: TSceneMode = isLightMode(settings) ? 'light' : 'dark'
+		const { accentHue, accentStrength } = settings
+		const key = `${mode}:${accentHue}:${accentStrength}`
+		if (current?.key !== key) {
+			const shift = typeof accentHue === 'number' && typeof accentStrength === 'number' ? { turn: accentHue - describeHex(anchors[mode]).hue, strength: accentStrength } : undefined
+			const recolor = shift === undefined ? keepColors : <Value>(value: Value): Value => shiftColors(value, shift)
+			current = { key, scene: build({ mode, palette: recolor<Palettes[TSceneMode]>(palettes[mode]), recolor }) }
+		}
 		return current.scene
 	}
 }
@@ -70,6 +81,8 @@ export function glowSprite(size: number, color: string, core: string, coreRatio 
 export function clamp(value: number, minimum = 0, maximum = 1): number {
 	return Math.min(maximum, Math.max(minimum, value))
 }
+
+export const panAt = (x: number, width: number): number => clamp((x / width) * 2 - 1, -1)
 
 export function smoothstep(start: number, end: number, value: number): number {
 	const progress = clamp((value - start) / (end - start))

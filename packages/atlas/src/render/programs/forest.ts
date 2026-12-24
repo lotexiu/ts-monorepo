@@ -1,8 +1,8 @@
 import { Random, ValueNoise } from '@lotexiu/typescript'
 import type { TPoint } from '@lotexiu/typescript'
 import type { TCanvasContext, TCanvasProgram } from '@lotexiu/dom'
-import { byMode, glowSprite, painted, shaded, smoothstep, withAlpha } from './surface'
-import type { TSceneMode, TSurface } from './surface'
+import { byLook, glowSprite, painted, panAt, shaded, smoothstep, withAlpha } from './surface'
+import type { TLook, TSurface } from './surface'
 
 const TURN = Math.PI * 2
 const FIREFLY_COUNT = 64
@@ -26,6 +26,9 @@ const PALETTES = {
 		trees: ['#a5c4ad', '#6f9c80', '#3d6a50'], fog: [255, 246, 224], fogAlpha: 0.62, grass: '#2f5641', fly: 'rgba(255, 214, 110, 0.9)', flyCore: '#fffdf0', moonPlace: { x: 0.7, y: 0.4, radius: 0.085 },
 	},
 } as const
+const ANCHORS = { dark: '#14323c', light: '#6f9c80' } as const
+
+type TSceneLook = TLook<typeof PALETTES>
 
 function paintConifer(context: TCanvasContext, random: Random, x: number, ground: number, treeHeight: number): void {
 	const spread = treeHeight * (0.17 + random.uniform() * 0.08)
@@ -54,13 +57,13 @@ function paintConifer(context: TCanvasContext, random: Random, x: number, ground
 	context.fill()
 }
 
-function paintLayer(index: number, mode: TSceneMode, width: number, height: number): TSurface['canvas'] {
+function paintLayer(index: number, look: TSceneLook, width: number, height: number): TSurface['canvas'] {
 	const layer = LAYERS[index]
 	const random = new Random(layer.seed)
 	const noise = new ValueNoise(layer.seed)
 	const margin = width * PARALLAX_PIXELS * 2
 	return painted(width + margin * 2, height, (context) => {
-		context.fillStyle = PALETTES[mode].trees[index]
+		context.fillStyle = look.palette.trees[index]
 		const groundAt = (x: number) => (layer.ground + (noise.fractal((x / width) * 3, layer.seed, { octaves: 3 }) - 0.5) * 0.1) * height
 		context.beginPath()
 		context.moveTo(0, height)
@@ -76,9 +79,9 @@ function paintLayer(index: number, mode: TSceneMode, width: number, height: numb
 	})
 }
 
-function paintFog(mode: TSceneMode, seed: number): TSurface['canvas'] {
+function paintFog(look: TSceneLook, seed: number): TSurface['canvas'] {
 	const noise = new ValueNoise(seed)
-	const { fog, fogAlpha } = PALETTES[mode]
+	const { fog, fogAlpha } = look.palette
 	return shaded(FOG_SIZE.width, FOG_SIZE.height, (horizontal, vertical) => {
 		const seam = Math.min(horizontal, 1 - horizontal) * 2
 		const cloud = noise.fractal(horizontal * 6, vertical * 2.4, { octaves: 4 }) * seam + noise.fractal((1 - Math.abs(horizontal - 0.5)) * 6, vertical * 2.4 + 9, { octaves: 4 }) * (1 - seam)
@@ -86,8 +89,8 @@ function paintFog(mode: TSceneMode, seed: number): TSurface['canvas'] {
 	})
 }
 
-function paintSky(mode: TSceneMode, width: number, height: number): TSurface['canvas'] {
-	const palette = PALETTES[mode]
+function paintSky(look: TSceneLook, width: number, height: number): TSurface['canvas'] {
+	const palette = look.palette
 	const random = new Random(66)
 	return painted(width, height, (context) => {
 		const sky = context.createLinearGradient(0, 0, 0, height * 0.86)
@@ -103,8 +106,8 @@ function paintSky(mode: TSceneMode, width: number, height: number): TSurface['ca
 		const centerY = palette.moonPlace.y * height
 		const radius = palette.moonPlace.radius * height
 		const halo = context.createRadialGradient(centerX, centerY, radius * 0.7, centerX, centerY, radius * 7)
-		halo.addColorStop(0, withAlpha(palette.moonGlow, mode === 'dark' ? 0.42 : 0.9))
-		halo.addColorStop(0.25, withAlpha(palette.moonGlow, mode === 'dark' ? 0.13 : 0.4))
+		halo.addColorStop(0, withAlpha(palette.moonGlow, look.mode === 'dark' ? 0.42 : 0.9))
+		halo.addColorStop(0.25, withAlpha(palette.moonGlow, look.mode === 'dark' ? 0.13 : 0.4))
 		halo.addColorStop(1, withAlpha(palette.moonGlow, 0))
 		context.fillStyle = halo
 		context.fillRect(0, 0, width, height)
@@ -112,7 +115,7 @@ function paintSky(mode: TSceneMode, width: number, height: number): TSurface['ca
 		context.beginPath()
 		context.arc(centerX, centerY, radius, 0, TURN)
 		context.fill()
-		if (mode === 'light') return
+		if (look.mode === 'light') return
 		context.save()
 		context.clip()
 		context.fillStyle = 'rgba(150, 160, 140, 0.24)'
@@ -127,19 +130,20 @@ function paintSky(mode: TSceneMode, width: number, height: number): TSurface['ca
 
 export const forest: TCanvasProgram = {
 	scale: 0.85,
-	create: ({ width, height }) => {
+	create: ({ width, height }, emit) => {
 		const random = new Random(5)
 		const noise = new ValueNoise(17)
 		const unit = Math.min(width, height)
 		const fireflies = Array.from({ length: FIREFLY_COUNT }, () => ({ x: random.uniform() * width, y: height * (0.42 + random.uniform() * 0.52), seed: random.uniform() * 200, phase: random.uniform() * TURN, speed: 0.7 + random.uniform() * 1.1, size: unit * (0.02 + random.uniform() ** 2 * 0.045), pushX: 0, pushY: 0 }))
 		const grass = Array.from({ length: GRASS_COUNT }, () => ({ x: random.uniform() * width, length: unit * (0.035 + random.uniform() ** 2 * 0.11), lean: (random.uniform() - 0.5) * 0.6, thickness: 1 + random.uniform() * 2.4 }))
 		const view = { x: 0 }
-		const scene = byMode((mode) => ({
-			palette: PALETTES[mode],
-			sky: paintSky(mode, width, height),
-			layers: LAYERS.map((_layer, index) => paintLayer(index, mode, width, height)),
-			fogs: LAYERS.map((layer) => paintFog(mode, layer.seed + 40)),
-			fly: glowSprite(64, PALETTES[mode].fly, PALETTES[mode].flyCore, 0.09),
+		const scene = byLook(PALETTES, ANCHORS, (look) => ({
+			mode: look.mode,
+			palette: look.palette,
+			sky: paintSky(look, width, height),
+			layers: LAYERS.map((_layer, index) => paintLayer(index, look, width, height)),
+			fogs: LAYERS.map((layer) => paintFog(look, layer.seed + 40)),
+			fly: glowSprite(64, look.palette.fly, look.palette.flyCore, 0.09),
 		}))
 		type TScene = ReturnType<typeof scene>
 
@@ -166,7 +170,7 @@ export const forest: TCanvasProgram = {
 		}
 
 		const drawFireflies = (context: TCanvasContext, seconds: number, deltaSeconds: number, pointer: TPoint | undefined, current: TScene) => {
-			context.globalCompositeOperation = current.palette === PALETTES.dark ? 'lighter' : 'source-over'
+			context.globalCompositeOperation = current.mode === 'dark' ? 'lighter' : 'source-over'
 			fireflies.forEach((fly) => {
 				const headingX = noise.at(fly.seed, seconds * 0.16) - 0.5
 				const headingY = noise.at(fly.seed + 90, seconds * 0.16) - 0.5
@@ -196,6 +200,7 @@ export const forest: TCanvasProgram = {
 
 		return {
 			pointerDown: (point) => {
+				emit?.('scatter', { pan: panAt(point.x, width) })
 				fireflies.forEach((fly) => {
 					const distance = Math.hypot(fly.x - point.x, fly.y - point.y) || 1
 					const force = Math.max(0, 1 - distance / (unit * 0.45)) * unit * 0.9

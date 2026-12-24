@@ -3,6 +3,7 @@ import type { ThemeStyle, TThemeMode } from '@lotexiu/typescript'
 import { PROGRAMS } from '../../render/programs/registry'
 import { drawPicture } from '../../render/picture'
 import { requestPicture } from '../../render/picture-client'
+import { ORIGINAL_ACCENT } from '../../themes/accent'
 import { backdropOf, frameMarkup } from '../../themes/backdrops'
 import type { TStyleInfo } from '../../themes/types'
 import { iconMarkup } from '../../ui/icons'
@@ -47,7 +48,7 @@ function createStage(style: ThemeStyle, mode: TThemeMode): HTMLElement {
 	const stage = document.createElement('div')
 	stage.className = 'style-preview'
 	Object.assign(stage.dataset, { style: style.name, mode, animated: 'false' })
-	Object.entries(tokens).forEach(([name, value]) => stage.style.setProperty(`--${name}`, value))
+	Object.entries({ ...tokens, ...ORIGINAL_ACCENT }).forEach(([name, value]) => stage.style.setProperty(`--${name}`, value))
 	Object.assign(stage.style, { height: `${PREVIEW_HEIGHT}px`, background: tokens.bg, color: 'var(--text)', borderRadius: 'var(--radius)', fontFamily: tokens.font })
 	stage.innerHTML = PREVIEW_MARKUP
 	return stage

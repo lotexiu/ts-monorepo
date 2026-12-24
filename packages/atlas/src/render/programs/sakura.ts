@@ -1,8 +1,8 @@
 import { Random, ValueNoise } from '@lotexiu/typescript'
 import type { TPoint } from '@lotexiu/typescript'
 import type { TCanvasContext, TCanvasProgram } from '@lotexiu/dom'
-import { byMode, painted, withAlpha } from './surface'
-import type { TSceneMode, TSurface } from './surface'
+import { byLook, painted, withAlpha } from './surface'
+import type { TLook, TSurface } from './surface'
 
 const TURN = Math.PI * 2
 const PETAL_COUNT = 84
@@ -18,6 +18,9 @@ const PALETTES = {
 		hills: ['rgba(190, 200, 226, 0.75)', 'rgba(214, 184, 208, 0.85)', 'rgba(236, 176, 196, 0.95)'], snow: 'rgba(255, 255, 255, 0.95)', bark: ['#5a3a34', '#8d6256'], petals: [['#ffd3e0', '#f08aae'], ['#ffe6ee', '#f3a4bf'], ['#fff7fa', '#f8bed0']], stamen: '#e3a63a',
 	},
 } as const
+const ANCHORS = { dark: '#f57fa8', light: '#f08aae' } as const
+
+type TSceneLook = TLook<typeof PALETTES>
 const BOUGHS: readonly { readonly points: readonly TPoint[]; readonly thickness: number }[] = [
 	{ points: [{ x: 1.03, y: -0.02 }, { x: 0.93, y: 0.07 }, { x: 0.82, y: 0.09 }, { x: 0.71, y: 0.17 }, { x: 0.6, y: 0.16 }, { x: 0.49, y: 0.24 }], thickness: 0.032 },
 	{ points: [{ x: 0.93, y: 0.07 }, { x: 0.88, y: 0.2 }, { x: 0.8, y: 0.29 }, { x: 0.76, y: 0.4 }], thickness: 0.017 },
@@ -48,7 +51,7 @@ function paintPetal(colors: readonly [string, string]): TSurface['canvas'] {
 	})
 }
 
-function paintBlossom(colors: readonly [string, string], stamen: string): TSurface['canvas'] {
+function paintBlossom(colors: readonly [string, string], stamen: string, outline: string): TSurface['canvas'] {
 	return painted(BLOSSOM_SIZE, BLOSSOM_SIZE, (context) => {
 		context.translate(BLOSSOM_SIZE / 2, BLOSSOM_SIZE / 2)
 		for (let petal = 0; petal < 5; petal++) {
@@ -58,7 +61,7 @@ function paintBlossom(colors: readonly [string, string], stamen: string): TSurfa
 			gradient.addColorStop(0, colors[1])
 			gradient.addColorStop(0.6, colors[0])
 			context.fillStyle = gradient
-			context.strokeStyle = withAlpha('rgba(200, 80, 120, 1)', 0.16)
+			context.strokeStyle = outline
 			tracePetal(context, BLOSSOM_SIZE * 0.47)
 			context.fill()
 			context.stroke()
@@ -80,8 +83,8 @@ function paintBlossom(colors: readonly [string, string], stamen: string): TSurfa
 	})
 }
 
-function paintScenery(mode: TSceneMode, width: number, height: number): TSurface['canvas'] {
-	const palette = PALETTES[mode]
+function paintScenery(look: TSceneLook, width: number, height: number): TSurface['canvas'] {
+	const palette = look.palette
 	const noise = new ValueNoise(14)
 	const unit = Math.min(width, height)
 	return painted(width, height, (context) => {
@@ -142,8 +145,8 @@ function pointAlong(points: readonly TPoint[], progress: number): TPoint {
 	return { x: points[index].x + (points[index + 1].x - points[index].x) * local, y: points[index].y + (points[index + 1].y - points[index].y) * (local * 0.6 + eased * 0.4) }
 }
 
-function paintTree(mode: TSceneMode, width: number, height: number, blossoms: readonly TSurface['canvas'][]): TSurface['canvas'] {
-	const palette = PALETTES[mode]
+function paintTree(look: TSceneLook, width: number, height: number, blossoms: readonly TSurface['canvas'][]): TSurface['canvas'] {
+	const palette = look.palette
 	const random = new Random(52)
 	const unit = Math.min(width, height)
 	return painted(width, height, (context) => {
@@ -194,10 +197,10 @@ export const sakura: TCanvasProgram = {
 			const depth = random.uniform()
 			return { x: random.uniform(), offset: random.uniform(), depth, size: unit * (0.009 + depth ** 2 * 0.02), speed: 0.03 + depth * 0.045 + random.uniform() * 0.015, spin: random.uniform() * TURN, flip: 0.8 + random.uniform() * 1.6, tint: random.int(0, 2), gustX: 0, gustY: 0 }
 		})
-		const scene = byMode((mode) => {
-			const palette = PALETTES[mode]
-			const blossoms = palette.petals.map((colors) => paintBlossom(colors, palette.stamen))
-			return { scenery: paintScenery(mode, width, height), tree: paintTree(mode, width, height, blossoms), petals: palette.petals.map(paintPetal) }
+		const scene = byLook(PALETTES, ANCHORS, (look) => {
+			const palette = look.palette
+			const blossoms = palette.petals.map((colors) => paintBlossom(colors, palette.stamen, look.recolor('rgba(200, 80, 120, 0.16)')))
+			return { scenery: paintScenery(look, width, height), tree: paintTree(look, width, height, blossoms), petals: palette.petals.map(paintPetal) }
 		})
 		const view = { x: 0 }
 		let clock = 0

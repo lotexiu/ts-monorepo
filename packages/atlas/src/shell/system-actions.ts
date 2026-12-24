@@ -1,3 +1,4 @@
+import { backdropSound } from '../audio/backdrop-sound'
 import { windowDesk } from '../core/desk'
 import { doNotDisturb } from '../core/notifications'
 import { soundsEnabled } from '../core/sounds'
@@ -27,6 +28,7 @@ export const SYSTEM_ACTIONS: readonly TSystemAction[] = [
 	{ id: 'night', title: 'Luz noturna', words: 'tela quente filtro azul', icon: 'Sunrise', run: () => nightLight.set(!nightLight()) },
 	{ id: 'silence', title: 'Não perturbe', words: 'silenciar notificações', icon: 'BellOff', run: () => doNotDisturb.set(!doNotDisturb()) },
 	{ id: 'sounds', title: 'Sons do sistema', words: 'som volume mudo', icon: 'Volume2', run: () => soundsEnabled.set(!soundsEnabled()) },
+	{ id: 'backdrop-sound', title: 'Som do fundo animado', words: 'som volume mudo papel de parede relógio chuva ambiente', icon: 'Music', run: () => backdropSound.set(!backdropSound()) },
 	{ id: 'awake', title: 'Manter a tela acesa', words: 'café descanso acordado', icon: 'Coffee', run: () => keepAwake.set(!keepAwake()) },
 	{ id: 'rest', title: 'Descanso de tela', words: 'protetor screensaver', icon: 'Monitor', run: rest },
 	{ id: 'screenshot', title: 'Capturar a tela', words: 'print foto screenshot', icon: 'ScanLine', run: () => void takeScreenshot() },
