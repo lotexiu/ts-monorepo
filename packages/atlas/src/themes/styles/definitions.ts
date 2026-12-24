@@ -2,6 +2,7 @@ import { COMMON_ADJUSTMENTS, FRONT_BLUR_ONLY, ROUNDNESS } from '../adjustments'
 import { createDeskStyle } from '../style-factory'
 import { EXTRA_STYLES } from './definitions-extra'
 import { CUTOUT, SKETCH } from './definitions-paper'
+import { SCENIC_STYLES } from './definitions-scenic'
 
 export const AURORA = createDeskStyle({
 	id: 'aurora',
@@ -153,4 +154,4 @@ export const RETRO = createDeskStyle({
 	backdrop: 'retro',
 })
 
-export const DESK_STYLES = [AURORA, TERMINAL, PAPER, NEON, BRUTAL, RETRO, ...EXTRA_STYLES, SKETCH, CUTOUT]
+export const DESK_STYLES = [AURORA, TERMINAL, PAPER, NEON, BRUTAL, RETRO, ...EXTRA_STYLES, SKETCH, CUTOUT, ...SCENIC_STYLES]

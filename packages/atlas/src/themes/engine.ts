@@ -1,7 +1,9 @@
 import { Theme, ThemeStyle } from '@lotexiu/typescript'
+import type { TThemeMode } from '@lotexiu/typescript'
 import { CssVariableUtils } from '@lotexiu/dom'
 import { STORAGE_KEYS } from '../core/declarations'
 import { DESK_STYLES } from './styles/definitions'
+import { followRevealOrigin, revealLook } from './look-transition'
 import { readAdjustments } from './stored-adjustments'
 import type { TStyleInfo } from './types'
 
@@ -17,10 +19,21 @@ export function currentStyleInfo(): TStyleInfo {
 	return deskTheme.components() as TStyleInfo
 }
 
-export function selectStyle(id: string): void {
+function applyStyle(id: string): void {
 	const entry = stylesById.get(id)
-	if (entry === undefined) return
-	deskTheme.style.set(entry.style)
+	if (entry !== undefined) deskTheme.style.set(entry.style)
+}
+
+export function selectStyle(id: string): void {
+	revealLook(() => applyStyle(id))
+}
+
+export function setMode(mode: TThemeMode): void {
+	if (mode !== deskTheme.mode()) revealLook(() => deskTheme.mode.set(mode))
+}
+
+export function toggleMode(): void {
+	setMode(deskTheme.mode() === 'dark' ? 'light' : 'dark')
 }
 
 export function chooseAccent(hex: string | undefined): void {
@@ -57,7 +70,7 @@ function removeStored(key: string): void {
 
 function restorePreferences(): void {
 	const storedStyle = readStored(STORAGE_KEYS.STYLE)
-	if (storedStyle !== null) selectStyle(storedStyle)
+	if (storedStyle !== null) applyStyle(storedStyle)
 	const storedMode = readStored(STORAGE_KEYS.MODE)
 	if (storedMode === 'light' || storedMode === 'dark') deskTheme.mode.set(storedMode)
 	const storedSeed = readStored(STORAGE_KEYS.SEED)
@@ -76,6 +89,7 @@ export function initThemeEngine(): () => void {
 	}
 	applyDocument()
 	const stops = [
+		followRevealOrigin(),
 		CssVariableUtils.bind(root, () => deskTheme.tokens() as Record<string, string>),
 		deskTheme.style.subscribe(() => {
 			applyDocument()

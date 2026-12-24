@@ -1,0 +1,10 @@
+[data-style='forest'] .window { border-radius: calc(var(--radius) * 1.8); }
+[data-style='forest'] .titlebar { border-bottom-color: color-mix(in srgb, var(--accent) 18%, transparent); }
+[data-style='forest'] .window-title > svg { color: var(--accent); }
+[data-style='forest'] .btn { border-radius: calc(var(--radius) * 1.4); }
+[data-style='forest'] .card { border-radius: calc(var(--radius) * 1.4); border-color: color-mix(in srgb, var(--accent) 16%, var(--outline)); }
+[data-style='forest'] .task[data-active] { box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 34%, transparent); }
+[data-style='forest'] .window-button { border-radius: 50%; }
+[data-style='forest'] .window[data-active] .titlebar::before { content: ''; position: absolute; left: 50%; top: 0; width: 34%; height: 2px; translate: -50% 0; border-radius: 999px; background: linear-gradient(90deg, transparent, var(--accent), transparent); animation: firefly-breathe 4s ease-in-out infinite; }
+@keyframes firefly-breathe { 0%, 100% { opacity: 0.25; scale: 0.7 1; } 50% { opacity: 1; scale: 1.1 1; } }
+html[data-animated='false'] [data-style='forest'] .window[data-active] .titlebar::before { animation: none; }

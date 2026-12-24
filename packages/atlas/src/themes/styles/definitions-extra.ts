@@ -4,7 +4,7 @@ import { createDeskStyle } from '../style-factory'
 export const OCEAN = createDeskStyle({
 	id: 'ocean',
 	label: 'Oceano',
-	description: 'Ondas em camadas que balançam, bolhas subindo e janelas como vidro submerso.',
+	description: 'Raios de luz atravessam a água, algas balançam e um cardume foge do cursor. Janelas como vidro submerso.',
 	inspiration: 'Frutiger Aero, aquários',
 	seed: '#1fb5d6',
 	neutralChroma: 0.05,
@@ -28,14 +28,14 @@ export const OCEAN = createDeskStyle({
 export const SPACE = createDeskStyle({
 	id: 'space',
 	label: 'Constelação',
-	description: 'Céu estrelado girando devagar, estrelas cintilando e uma estrela cadente de tempos em tempos.',
+	description: 'Constelações de verdade se desenham estrela por estrela sobre nebulosas. O cursor liga estrelas próximas e o clique lança uma cadente.',
 	inspiration: 'Observatórios, jogos de exploração espacial',
 	seed: '#8aa7ff',
 	neutralChroma: 0.045,
 	tones: { background: { dark: 4, light: 90 }, surface: { dark: 9, light: 98 }, raised: { dark: 15, light: 100 }, outline: { dark: 30, light: 78 }, accent: { dark: 74, light: 46 }, onBackground: { dark: 96, light: 12 }, onSurface: { dark: 94, light: 14 }, muted: { dark: 70, light: 42 } },
 	adjustments: { ...ROUNDNESS, ...COMMON_ADJUSTMENTS, ...FRONT_BLUR_ONLY },
 	decorate: ({ color }) => ({
-		'window-bg': color('surface', 0.86),
+		'window-bg': color('surface', 0.78),
 		'titlebar-bg': `linear-gradient(90deg, ${color('accent', 0.22)}, transparent)`,
 		'window-border': `1px solid ${color('accent', 0.35)}`,
 		'window-shadow': `0 0 0 1px ${color('accent', 0.1)}, 0 20px 60px rgba(0, 0, 0, 0.6)`,
@@ -52,7 +52,7 @@ export const SPACE = createDeskStyle({
 export const SAKURA = createDeskStyle({
 	id: 'sakura',
 	label: 'Sakura',
-	description: 'Pétalas caindo ao vento sob um galho de cerejeira, com janelas arredondadas e suaves.',
+	description: 'Cerejeira em flor diante do monte Fuji; as pétalas giram no ar e o cursor sopra as que estão perto.',
 	inspiration: 'Primavera japonesa, apps de bem-estar',
 	seed: '#f06292',
 	neutralChroma: 0.03,

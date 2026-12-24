@@ -1,0 +1,9 @@
+[data-style='rain'] .window { border-radius: calc(var(--radius) * 1.5); }
+[data-style='rain'] .window::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), transparent 24%); }
+[data-style='rain'] .titlebar { border-bottom-color: color-mix(in srgb, var(--text) 12%, transparent); }
+[data-style='rain'] .window-title { font-weight: 500; letter-spacing: 0.01em; }
+[data-style='rain'] .card, [data-style='rain'] .field, [data-style='rain'] .btn:not([data-kind='primary']):not(.start-button), [data-style='rain'] .listbox { border-color: color-mix(in srgb, var(--text) 16%, transparent); }
+[data-style='rain'] .btn { border-radius: 999px; }
+[data-style='rain'] .btn:hover { box-shadow: inset 0 1px 0 var(--wet-edge), 0 6px 18px color-mix(in srgb, var(--accent) 24%, transparent); }
+[data-style='rain'] .window-button { border-radius: 50%; }
+[data-style='rain'] .desk-icon > svg { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent) 60%, transparent)); }

@@ -1,5 +1,5 @@
-import { Theme } from '@lotexiu/typescript'
-import type { ThemeStyle } from '@lotexiu/typescript'
+import { ColorUtils, Theme } from '@lotexiu/typescript'
+import type { TColor, TThemeMode, ThemeStyle } from '@lotexiu/typescript'
 import { afterEach, describe, expect, it } from 'vitest'
 import { liveBlurLimit, liveBlurSummary } from '../../core/quality'
 import { deskTheme, selectStyle } from '../../themes/engine'
@@ -8,6 +8,12 @@ import { DESK_STYLES } from '../../themes/styles/definitions'
 
 const styles = DESK_STYLES.map((entry) => entry.style as ThemeStyle)
 const tokensOf = (style: ThemeStyle, adjustments = {}) => new Theme<ThemeStyle>({ style, adjustments }).tokens() as Record<string, string>
+
+function unreadable(style: ThemeStyle, mode: TThemeMode): string[] {
+	const theme = new Theme<ThemeStyle>({ style, mode })
+	const roles = theme.roles() as Record<string, TColor>
+	return theme.checks().filter((check) => ColorUtils.contrast(roles[check.role], roles[String(check.on)]) < check.min).map((check) => check.role)
+}
 
 afterEach(() => {
 	selectStyle('aurora')
@@ -21,7 +27,13 @@ describe('ajustes por estilo', () => {
 
 	it('não oferece arredondamento onde os cantos são fixos', () => {
 		const fixed = styles.filter((style) => !('roundness' in style.adjustments)).map((style) => style.name)
-		expect(fixed.sort()).toEqual(['blueprint', 'cutout', 'pixel', 'retro', 'sketch', 'terminal'])
+		expect(fixed.sort()).toEqual(['blueprint', 'contour', 'cutout', 'deco', 'ink', 'pixel', 'retro', 'sketch', 'stained', 'terminal'])
+	})
+
+	it('atinge o contraste pedido em todos os estilos e modos', () => {
+		for (const style of styles) {
+			for (const mode of ['dark', 'light'] as const) expect([style.name, mode, unreadable(style, mode)]).toEqual([style.name, mode, []])
+		}
 	})
 
 	it('só o vidro pode declarar refração', () => {
@@ -32,7 +44,7 @@ describe('ajustes por estilo', () => {
 		const glass = styles.find((style) => style.name === 'glass')!
 		expect([0, 0.5, 1].map((roundness) => tokensOf(glass, { roundness }).radius)).toEqual(['0px', '8px', '16px'])
 		expect([0, 0.5, 1].map((roundness) => tokensOf(glass, { roundness })['glass-radius'])).toEqual(['0px', '28px', '56px'])
-		for (const style of styles) expect(tokensOf(style).radius).toBe('8px')
+		for (const style of styles) if ('roundness' in style.adjustments) expect(tokensOf(style).radius).toBe('8px')
 	})
 })
 

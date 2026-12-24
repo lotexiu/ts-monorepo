@@ -1,8 +1,10 @@
-import { StylePreset, ThemeStyle } from '@lotexiu/typescript'
+import { StylePreset } from '@lotexiu/typescript'
+import type { TPresetAdjustment } from '@lotexiu/typescript'
 import type { TStyleInfo, TStyleSpec } from './types'
 
+const STANDARD_ADJUSTMENTS: readonly TPresetAdjustment[] = ['roundness', 'density', 'animated']
 const DEFAULT_ROUNDNESS = 0.5
-const PRESET_ROUNDNESS_AT_MAXIMUM = 2
+const MAXIMUM_RADIUS_PIXELS = 16
 
 function createDeskStyle(spec: TStyleSpec) {
 	const info: TStyleInfo = { id: spec.id, label: spec.label, description: spec.description, inspiration: spec.inspiration, backdrop: spec.backdrop, frame: spec.frame }
@@ -13,26 +15,16 @@ function createDeskStyle(spec: TStyleSpec) {
 		surfaces: spec.neutralChroma,
 		tones: spec.tones,
 		components: info,
-		tokens: ({ mode, roles, adjustments, color }) => {
-			const decorated = spec.decorate({ mode, roles, color, animated: adjustments.animated, roundness: adjustments.roundness / PRESET_ROUNDNESS_AT_MAXIMUM })
-			const blur = String(decorated.blur ?? '0px')
-			return { ...decorated, 'backdrop-blur': blur === '0px' ? 'none' : `blur(${blur})` }
-		},
-	})
-	const { name, palettes, roles, components, metric, tokens } = preset.style
-	const style = new ThemeStyle({
-		name,
-		palettes,
-		roles,
-		components,
-		metric,
+		omitAdjustments: STANDARD_ADJUSTMENTS.filter((identifier) => !(identifier in spec.adjustments)),
 		adjustments: spec.adjustments,
-		tokens: (context) => {
-			const { roundness = DEFAULT_ROUNDNESS, density = 'comfortable', animated = true } = context.adjustments as { roundness?: number; density?: 'compact' | 'comfortable'; animated?: boolean }
-			return tokens({ ...context, adjustments: { roundness: roundness * PRESET_ROUNDNESS_AT_MAXIMUM, density, animated } })
+		tokens: ({ mode, roles, adjustments, color }) => {
+			const { roundness = DEFAULT_ROUNDNESS, animated = true } = adjustments as { roundness?: number; animated?: boolean }
+			const decorated = spec.decorate({ mode, roles, color, animated, roundness })
+			const blur = String(decorated.blur ?? '0px')
+			return { radius: `${Math.round(MAXIMUM_RADIUS_PIXELS * roundness)}px`, ...decorated, 'backdrop-blur': blur === '0px' ? 'none' : `blur(${blur})` }
 		},
 	})
-	return { style, preset }
+	return { style: preset.style, preset }
 }
 
 export { createDeskStyle }

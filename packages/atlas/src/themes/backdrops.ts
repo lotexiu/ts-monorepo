@@ -1,5 +1,6 @@
 import { ColorUtils, PALETTES_TYPES, PathBuilder, Random, SketchUtils } from '@lotexiu/typescript'
 import type { TThemeMode } from '@lotexiu/typescript'
+import { decoFrameMarkup, inkFrameMarkup, stainedFrameMarkup } from './scenic-frames'
 
 export type TCanvasBackdrop = { readonly kind: 'canvas'; readonly program: string; readonly interactive: boolean; readonly wrapperClass?: string; readonly opacity?: number }
 
@@ -55,9 +56,15 @@ export function backdropOf(identifier: string | undefined, mode: TThemeMode): TB
 	switch (identifier) {
 		case 'aurora': return canvas('background:aurora')
 		case 'terminal': return canvas('background:terminal', false, undefined, 0.55)
-		case 'ocean': return canvas('background:ocean')
-		case 'space': return canvas('background:space')
-		case 'sakura': return canvas('background:sakura')
+		case 'ocean':
+		case 'space':
+		case 'sakura':
+		case 'rain':
+		case 'forest':
+		case 'ink':
+		case 'deco':
+		case 'contour':
+		case 'stained': return canvas(`background:${identifier}`, true)
 		case 'glass': return canvas('background:glass', true, 'bg-glass')
 		case 'neon': return markup('<div class="bg-neon"><div class="bg-neon-sun"></div><div class="bg-neon-grid"></div></div>')
 		case 'paper': return markup('<div class="bg-paper"></div>')
@@ -120,5 +127,8 @@ function sketchFrameMarkup(width: number, height: number, seed: string): string 
 export function frameMarkup(identifier: string | undefined, width: number, height: number, seed: string): string | undefined {
 	if (identifier === 'cutout') return cutoutFrameMarkup(width, height, seed)
 	if (identifier === 'sketch') return sketchFrameMarkup(width, height, seed)
+	if (identifier === 'ink') return inkFrameMarkup(width, height, seed)
+	if (identifier === 'deco') return decoFrameMarkup(width, height, seed)
+	if (identifier === 'stained') return stainedFrameMarkup(width, height, seed)
 	return undefined
 }

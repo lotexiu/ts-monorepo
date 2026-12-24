@@ -350,3 +350,8 @@ html[data-animated='false'] .snap-preview { transition: none; }
 .overview-areas { display: grid; gap: 14px; max-height: 65vh; overflow: auto; padding: 4px; }
 .overview-windows { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.style-preview { position: relative; overflow: hidden; pointer-events: none; }
+.style-preview *, .style-preview *::before, .style-preview *::after { animation: none !important; }
+.style-preview > .preview-backdrop { position: absolute; inset: 0; overflow: hidden; }
+.preview-picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.style-preview .window-body { overflow: hidden; }

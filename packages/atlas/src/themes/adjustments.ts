@@ -1,5 +1,7 @@
 import { glassRefracts } from './glass/support'
 
+const prefersReducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
 export const ROUNDNESS = {
 	roundness: { kind: 'range', label: 'Arredondamento', default: 0.5, min: 0, max: 1, step: 0.05 },
 } as const
@@ -13,7 +15,7 @@ export const COMMON_ADJUSTMENTS = {
 		optionLabels: { compact: 'Compacta', comfortable: 'Confortável' },
 		control: 'radio',
 	},
-	animated: { kind: 'toggle', label: 'Animações e fundo animado', default: true },
+	animated: { kind: 'toggle', label: 'Animações e fundo animado', default: !prefersReducedMotion },
 } as const
 
 export const FRONT_BLUR_ONLY = {
