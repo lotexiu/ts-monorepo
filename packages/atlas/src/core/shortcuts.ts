@@ -40,7 +40,7 @@ export const shortcutFlow = persistedSignal<TIconFlow>('atlas.shortcuts.flow', '
 
 export const iconCell = computed(() => ICON_SIZES[shortcutIconSize()])
 
-const DEFAULT_APP_IDS = ['vitrine', 'monitor', 'temas', 'papel-de-parede', 'equalizador', 'navegador', 'criador', 'janelas', 'configuracoes', 'feedback', 'ajuda']
+const DEFAULT_APP_IDS = ['vitrine', 'monitor', 'temas', 'papel-de-parede', 'equalizador', 'navegador', 'criador', 'janelas', 'configuracoes', 'feedback', 'ajuda', 'arquivos', 'camera', 'terminal']
 
 export const DEFAULT_LABELS: Readonly<Record<string, string>> = {
 	vitrine: 'Vitrine',
@@ -54,6 +54,9 @@ export const DEFAULT_LABELS: Readonly<Record<string, string>> = {
 	configuracoes: 'Configurações',
 	feedback: 'Enviar feedback',
 	ajuda: 'Ajuda',
+	arquivos: 'Arquivos',
+	camera: 'Câmera',
+	terminal: 'Terminal',
 }
 
 type TPoint = { readonly x: number; readonly y: number }

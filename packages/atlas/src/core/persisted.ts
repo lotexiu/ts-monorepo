@@ -13,7 +13,9 @@ if (typeof window !== 'undefined') {
 	})
 }
 
-export function persistedSignal<Value>(key: string, initial: Value, accept: (stored: unknown) => boolean) {
+export type TPersistedOptions = { readonly followOtherTabs?: boolean }
+
+export function persistedSignal<Value>(key: string, initial: Value, accept: (stored: unknown) => boolean, { followOtherTabs = false }: TPersistedOptions = {}) {
 	const state = signal<Value>(read(key, initial, accept))
 	const write = FunctionUtils.debounce(() => {
 		try {
@@ -24,6 +26,11 @@ export function persistedSignal<Value>(key: string, initial: Value, accept: (sto
 	}, WRITE_DELAY)
 	pendingWrites.add(write.flush)
 	state.subscribe(() => write())
+	if (followOtherTabs && typeof window !== 'undefined') {
+		window.addEventListener('storage', (event) => {
+			if (event.key === key) state.set(read(key, initial, accept))
+		})
+	}
 	return state
 }
 

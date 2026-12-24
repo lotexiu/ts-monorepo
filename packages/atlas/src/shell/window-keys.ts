@@ -1,5 +1,5 @@
 import { windowDesk, windowSwitcher } from '../core/desk'
-import { locked } from '../core/lock'
+import { locked } from '../system/phase'
 import { overviewDialog } from './overview'
 import { focusWindow } from './window-element'
 

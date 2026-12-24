@@ -1,6 +1,6 @@
 import { APP_BY_ID } from '../apps/registry'
 import type { TContextAction } from '../core/context-menu'
-import { desk, openAnotherWindow, openApp, windowDesk, WORKSPACES } from '../core/desk'
+import { desk, isPinned, openAnotherWindow, openApp, togglePinned, windowDesk, WORKSPACES } from '../core/desk'
 import type { TDeskWindow } from '../core/desk'
 import { panelAlignment, panelAutoHide, panelFloating } from '../core/panel'
 import type { TAppDefinition } from '../core/types'
@@ -20,6 +20,7 @@ export function windowActions(managed: TDeskWindow): readonly TContextAction[] {
 		...anotherWindowActions(APP_BY_ID.get(data.app.id) ?? data.app),
 		{ label: 'Minimizar', run: () => frame.minimize() },
 		{ label: 'Maximizar / restaurar', run: () => { windowDesk.focus(id); frame.toggleMaximize() } },
+		{ label: isPinned(id) ? 'Deixar de ficar no topo' : 'Sempre no topo', run: () => { togglePinned(id); windowDesk.focus(id) } },
 		{ label: 'Encaixar à esquerda', run: () => { windowDesk.focus(id); frame.place('left') } },
 		{ label: 'Encaixar à direita', run: () => { windowDesk.focus(id); frame.place('right') } },
 		...WORKSPACES.filter((workspace) => workspace !== windowDesk.workspaceOf(id)).map((workspace) => ({ label: `Mover para a área ${workspace}`, run: () => windowDesk.moveToWorkspace(id, workspace) })),

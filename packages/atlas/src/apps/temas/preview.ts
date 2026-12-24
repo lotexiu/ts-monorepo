@@ -1,8 +1,7 @@
 import type { TThemeMode } from '@lotexiu/typescript'
 import { PROGRAMS } from '../../render/programs/registry'
 import { drawPicture } from '../../render/picture'
-import type { TPictureRequest, TPictureResponse } from '../../render/picture'
-import { createPictureWorker } from '../../render/create-worker'
+import { requestPicture } from '../../render/picture-client'
 import { backdropOf, frameMarkup } from '../../themes/backdrops'
 import type { TStyleInfo } from '../../themes/types'
 
@@ -10,38 +9,6 @@ export const INITIAL_PREVIEW_COUNT = 3
 export const PREVIEW_HEIGHT = 150
 
 const PICTURE_SIZE = { width: 480, height: 300 }
-
-const pictures = new Map<string, Promise<ImageBitmap | undefined>>()
-const waiting = new Map<string, (picture: ImageBitmap | undefined) => void>()
-let worker: Worker | undefined
-
-function askWorker(request: TPictureRequest): Promise<ImageBitmap | undefined> {
-	return new Promise((resolve) => {
-		waiting.set(request.key, resolve)
-		if (worker === undefined) {
-			worker = createPictureWorker()
-			worker.onmessage = (event: MessageEvent<TPictureResponse>) => {
-				waiting.get(event.data.key)?.(event.data.picture)
-				waiting.delete(event.data.key)
-			}
-			worker.onerror = () => {
-				waiting.forEach((settle) => settle(undefined))
-				waiting.clear()
-			}
-		}
-		worker.postMessage(request)
-	})
-}
-
-function pictureOf(program: string, mode: TThemeMode): Promise<ImageBitmap | undefined> {
-	const key = `${program}:${mode}`
-	const known = pictures.get(key)
-	if (known !== undefined) return known
-	const request = { key, program, mode, ...PICTURE_SIZE }
-	const picture = typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' ? Promise.resolve(undefined) : askWorker(request)
-	pictures.set(key, picture)
-	return picture
-}
 
 export function mountPreview(host: HTMLElement, style: TStyleInfo, mode: TThemeMode): () => void {
 	const backdropHost = host.querySelector<HTMLElement>('.preview-backdrop')
@@ -70,7 +37,7 @@ function mountBackdrop(host: HTMLElement, identifier: string | undefined, mode: 
 		if (backdrop.wrapperClass !== undefined) host.classList.add(backdrop.wrapperClass)
 		if (backdrop.opacity !== undefined) canvas.style.opacity = String(backdrop.opacity)
 		host.append(canvas)
-		pictureOf(backdrop.program, mode).then((picture) => {
+		requestPicture(backdrop.program, mode, PICTURE_SIZE).then((picture) => {
 			if (disposed) return
 			const context = canvas.getContext('2d')
 			if (context === null) return

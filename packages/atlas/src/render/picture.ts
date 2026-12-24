@@ -1,7 +1,7 @@
 import type { TCanvasContext, TCanvasProgram, TCanvasSize } from '@lotexiu/dom'
 import type { TThemeMode } from '@lotexiu/typescript'
 
-export type TPictureRequest = TCanvasSize & { readonly key: string; readonly program: string; readonly mode: TThemeMode }
+export type TPictureRequest = TCanvasSize & { readonly key: string; readonly program: string; readonly mode: TThemeMode; readonly detail?: number }
 
 export type TPictureResponse = { readonly key: string; readonly picture: ImageBitmap | undefined }
 
@@ -10,11 +10,11 @@ const WARM_FRAMES = 24
 const FRAME_SECONDS = 1 / 12
 const START_SECONDS = 12
 
-export function drawPicture(target: TCanvasContext, program: TCanvasProgram | undefined, mode: TThemeMode, size: TCanvasSize): void {
+export function drawPicture(target: TCanvasContext, program: TCanvasProgram | undefined, mode: TThemeMode, size: TCanvasSize, detail: number = SCENE_FACTOR): void {
 	if (program === undefined) return
 	const scene = typeof OffscreenCanvas === 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(1, 1)
-	scene.width = size.width * SCENE_FACTOR
-	scene.height = size.height * SCENE_FACTOR
+	scene.width = size.width * detail
+	scene.height = size.height * detail
 	const context = (scene as HTMLCanvasElement).getContext('2d')
 	if (context === null) return
 	const runtime = program.create({ width: scene.width, height: scene.height })

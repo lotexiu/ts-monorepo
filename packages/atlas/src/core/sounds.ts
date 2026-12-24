@@ -9,7 +9,7 @@ const LOUDNESS = 0.08
 
 let context: AudioContext | null = null
 
-function play(frequencies: readonly number[]): void {
+export function playTune(frequencies: readonly number[]): void {
 	if (!soundsEnabled()) return
 	context ??= new AudioContext()
 	void context.resume()
@@ -32,10 +32,10 @@ export function installSounds(): () => void {
 	const stops = [
 		desk.windows.subscribe(() => {
 			const count = desk.windows().length
-			if (count !== openWindows) play(count > openWindows ? [440, 660] : [660, 440])
+			if (count !== openWindows) playTune(count > openWindows ? [440, 660] : [660, 440])
 			openWindows = count
 		}),
-		notificationShown.subscribe(() => play([880, 1175, 1568])),
+		notificationShown.subscribe(() => playTune([880, 1175, 1568])),
 	]
 	return () => stops.forEach((stop) => stop())
 }

@@ -1,4 +1,4 @@
-import { WindowManager } from '@lotexiu/typescript'
+import { signal, WindowManager } from '@lotexiu/typescript'
 import type { TManagedWindow, TOpenWindowOptions } from '@lotexiu/typescript'
 import type { TAppDefinition, TAppWindowData } from './types'
 import { deskArea } from './viewport'
@@ -10,6 +10,7 @@ const CASCADE_STEP = 32
 const CASCADE_SLOTS = 6
 const MINIMUM_SIZE = { width: 280, height: 160 }
 const INSTANCE_SEPARATOR = '#'
+const PINNED_LAYER = 50_000
 
 export const WORKSPACES: readonly string[] = ['1', '2', '3']
 
@@ -18,6 +19,36 @@ export const desk = new WindowManager<TAppWindowData>({ bounds: deskArea })
 export const windowDesk = new WindowDesk(desk, WORKSPACES)
 
 export const windowSwitcher = new WindowSwitcher(windowDesk)
+
+export const pinnedWindows = signal<ReadonlySet<string>>(new Set())
+
+export const isPinned = (id: string): boolean => pinnedWindows().has(id)
+
+export const stackingOf = (id: string): number => desk.layerOf(id) + (isPinned(id) ? PINNED_LAYER : 0)
+
+export function togglePinned(id: string): void {
+	const pinned = new Set(pinnedWindows())
+	if (!pinned.delete(id)) pinned.add(id)
+	pinnedWindows.set(pinned)
+}
+
+desk.windows.subscribe(() => {
+	const kept = [...pinnedWindows()].filter((id) => desk.get(id) !== undefined)
+	if (kept.length !== pinnedWindows().size) pinnedWindows.set(new Set(kept))
+})
+
+let setAside: readonly string[] = []
+
+export function toggleOthers(id: string): void {
+	const others = windowDesk.visibleHere().filter((managed) => managed.id !== id)
+	if (others.length > 0) {
+		setAside = others.map((managed) => managed.id)
+		windowDesk.minimizeOthers(id)
+		return
+	}
+	setAside.map((name) => desk.get(name)).filter((managed) => managed?.frame.state() === 'minimized').forEach((managed) => managed?.frame.restore())
+	setAside = []
+}
 
 export type TDeskWindow = TManagedWindow<TAppWindowData>
 
