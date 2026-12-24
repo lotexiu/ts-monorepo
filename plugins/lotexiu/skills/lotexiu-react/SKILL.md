@@ -99,6 +99,11 @@ Passe `controle.open` para `Select` e `Combobox`, e `controle.value` para `Dialo
 
 ## Armadilhas
 
+As que valem para qualquer framework estão na skill `lotexiu-armadilhas`.
+
+- **`onClick={lista.clear}` quebra** com métodos de signals, `selection`, `toggle`, `ValueHistory` e parecidos, que dependem do `this`. Escreva `onClick={() => lista.clear()}`. Ações de controles headless (`control.toggle`, `control.keydown`) podem ir soltas.
+- **`useMemo(criarAlgo, [])`** é recusado pelo lint do React Compiler, que exige a função escrita ali: `useMemo(() => criarAlgo(), [])`.
+- **Lógica que precisa ligar e desligar** (assinatura, Worker, temporizador) deve ter um `start()` que devolve a função de parar, chamado em `useEffect(() => pagina.start(), [pagina])`. Assim o StrictMode liga, desliga e liga de novo sem deixar nada preso.
 - **StrictMode** roda efeitos duas vezes em desenvolvimento. Não crie assinaturas no render. Não chame `dispose()` de um signal ou controle guardado com `useMemo`: o mesmo objeto volta no segundo ciclo, já descartado, e "congela só em dev". `useSubscribe` e `useComputed` já limpam o que criam.
 - **Superfícies de arraste** (sliders, gráficos, painéis) precisam de `user-select: none` e `touch-action: none`. Sem isso, arrastar seleciona texto ao redor.
 - **Listas suspensas dentro de áreas com rolagem ou `overflow: hidden`** são cortadas. Perto da borda de baixo da janela, abra para cima.

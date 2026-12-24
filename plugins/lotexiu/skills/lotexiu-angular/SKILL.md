@@ -31,6 +31,10 @@ O input se chama `partName`, porque `part` é atributo nativo do HTML. Estilize 
 
 ## Armadilhas encontradas ao portar o Atlas
 
+As que valem para qualquer framework estão na skill `lotexiu-armadilhas`.
+
+- **Método passado como valor**: `(click)="lista.clear()"` no template é seguro. Quebra ao entregar o método solto, como em `[aoLimpar]="lista.clear"` ou `onDestroy(marcados.clear)`, porque ele depende do `this`. Passe uma função de seta criada na classe.
+- **Medir logo depois do evento**: o Angular desenha no ciclo seguinte. Em testes, espere o elemento aparecer em vez de ler o DOM na mesma hora da tecla ou do clique.
 - **Dois `signal`**: o do Angular e o da lib têm o mesmo nome. Importe um com alias (`signal as reactiveSignal`) para não misturar; o da lib se lê com `x()` mas só o do Angular dispara a detecção de mudanças por si.
 - **Input obrigatório em inicializador de campo**: `input.required()` lança NG0950 se lido antes de o Angular preencher. Leia dentro de `computed`, `effect` ou `track`, nunca direto no `= ...` do campo.
 - **Host que envolve filhos de layout**: o elemento do componente (`<lx-tabs>`) vira um filho extra e quebra `grid`, `flex` e regras como `.pai > div`. Use `host: { style: 'display: contents' }`. Se o CSS compartilhado usa `>`, acrescente a regra que passa pelo host (`.pai > lx-tabs > div`).

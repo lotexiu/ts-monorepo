@@ -64,6 +64,7 @@ track.addEventListener('pointerdown', (event) => volume.pointerDown(...PointerUt
 
 ## Problemas comuns
 
+- **Erro com `Symbol(node)`, escrita em `computed`, `Decimal` fora de ordem ou resultado vazio sem erro.** São usos errados conhecidos. Veja a skill `lotexiu-armadilhas`.
 - **App em monorepo com `workspace:*` não vê a mudança na lib.** Os apps consomem o `dist` da lib. Rode `pnpm build` na lib depois de alterá-la. Se um servidor de desenvolvimento (Vite) estiver rodando, reinicie-o: reconstruir o `dist` por baixo dele o quebra.
 - **A interface não atualiza.** Quase sempre é leitura de signal direto no render. Veja a skill `lotexiu-react`.
 - **Tela com engasgos.** Meça antes de mudar. Veja a skill `lotexiu-desempenho`.

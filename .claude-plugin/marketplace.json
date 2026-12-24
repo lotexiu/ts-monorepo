@@ -10,7 +10,7 @@
     {
       "name": "lotexiu",
       "source": "./plugins/lotexiu",
-      "description": "Skills para quem usa as bibliotecas @lotexiu/*: como começar, como ligar ao React, ao Angular e ao Svelte e como manter a interface rápida."
+      "description": "Skills para quem usa as bibliotecas @lotexiu/*: como começar, como ligar ao React, ao Angular e ao Svelte, como manter a interface rápida e quais usos errados evitar."
     }
   ]
 }

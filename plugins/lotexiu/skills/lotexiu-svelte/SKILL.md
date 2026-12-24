@@ -38,6 +38,11 @@ Estilize pelos atributos `data-*` (`[data-state='on']`, `[data-highlighted]`).
 
 ## Armadilhas encontradas ao portar o Atlas
 
+As que valem para qualquer framework estão na skill `lotexiu-armadilhas`.
+
+- **Prop lida dentro de `track`**: se o controle chega por prop e pode ser trocado, crie o `track` dentro de `$derived`: `const valor = $derived(track(() => control.value()))`. Sem o `$derived`, ele continua preso ao controle antigo.
+- **Prop que some enquanto a lib ainda a lê** ("Vários listeners lançaram erro", com `undefined` dentro): props são lidas na hora, e um filho que está sendo removido (um submenu fechando) já enxerga `undefined`. Se o componente vive só enquanto aquele controle existe, guarde-o na criação: `const control = untrack(() => menu)`.
+- **`onclick={lista.clear}` quebra** com métodos de signals, `selection`, `toggle` e parecidos, que dependem do `this`. Escreva `onclick={() => lista.clear()}`.
 - **Nomes das runas**: uma variável chamada `state` ou `derived` colide com `$state`/`$derived` (`store_rune_conflict`). Use nomes descritivos (`stateSelect`, `valorDerivado`).
 - **`bind:this` volta a `null`** quando o elemento é desmontado. Tipe como `HTMLElement | null` e confira antes de passar para `FocusUtils.trap` ou para anexos.
 - **Portal**: no `Popover` o portal move o próprio nó; no `Dialog` move o fundo escurecido. O trap de foco fica num `$effect` do componente, que roda depois dos anexos.

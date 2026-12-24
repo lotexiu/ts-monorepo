@@ -1,0 +1,108 @@
+---
+name: lotexiu-armadilhas
+description: Use ao escrever, revisar ou depurar código que usa @lotexiu/typescript em qualquer framework, sobretudo diante de "Cannot read properties of undefined (reading 'Symbol(node)')" ou "(reading 'Symbol(internal)')", "Escrever num signal durante o cálculo de um computed não é permitido", ordenação errada de Decimal ou de nomes com acento, lista mutada que não atualiza a tela, ou resultado vazio sem nenhum erro. Lista os usos errados que já causaram bugs reais, com a causa e a forma certa.
+---
+
+# Armadilhas das bibliotecas @lotexiu
+
+Cada item foi reproduzido na versão 3.3.1 do `@lotexiu/typescript`. O TypeScript não avisa em quase nenhum deles.
+
+## Pelo sintoma
+
+| Sintoma | Causa provável |
+|---|---|
+| `Cannot read properties of undefined`, com `(reading 'Symbol(node)')`, `'Symbol(internal)'`, `'set'` ou `'update'` | Método passado solto, sem o dono (item 1) |
+| `Escrever num signal durante o cálculo de um computed…` | Escrita dentro de `computed` (item 2) |
+| Um recurso some ou cai no plano B, sem erro nenhum | Um `catch` vazio escondeu a exceção (item 3) |
+| Valores `Decimal` fora de ordem | Comparação com `<` ou `sortBy` direto (item 4) |
+| "Érica" depois de "Zé" | Ordenação sem tirar o acento (item 5) |
+| A lista mudou e a tela não | Mutação sem `notify()` (item 6) |
+| Lista de resultados vazia, ou `[]` onde devia haver itens | Argumentos fora de ordem (item 7) |
+
+## 1. Não passe métodos soltos
+
+Signals e várias classes compartilham os métodos entre as instâncias, para gastar menos memória. Por isso o método depende do `this` e quebra quando vai sozinho para um evento ou é desestruturado. O tipo aceita, e o erro só aparece no clique.
+
+```tsx
+<button onClick={marcados.clear}>Limpar</button>          // quebra
+<button onClick={() => marcados.clear()}>Limpar</button>  // certo
+
+const { set } = contador      // quebra ao chamar
+```
+
+| Quebra solto | Pode ir solto |
+|---|---|
+| `signal` (`set`, `update`, `notify`), `computed` (`subscribe`) | Ações e `keydown` dos controles headless (`Switch`, `Slider`, `Select`, `Dialog`, `Pagination`…) |
+| `selection`, `toggle`, `activeIndex`, `bitFlag` | `sort`, `task` |
+| `ValueHistory`, `StopWatch`, `PanZoom` | |
+
+Na dúvida, use a função de seta: funciona sempre.
+
+## 2. `computed` só calcula
+
+Escrever num signal dentro de um `computed` lança erro. Vale também para escrita indireta, feita por algo que você chama lá dentro. Efeito colateral vai em `effect` ou `subscribe`.
+
+Crie objetos da lib **fora** do `computed` e só os use dentro. Construtores podem gravar em signals próprios, e recriar tudo a cada mudança também é desperdício:
+
+```ts
+const linguagem = Language.define(TypescriptLang)
+const tokens = computed(() => linguagem.analyze(codigo()).tokens)
+```
+
+`Language.define` dentro de um `computed` lança erro em qualquer versão. Até a 3.3.1, `analyze` e `parse` também lançam: nessas versões, chame-os num `effect` ou `subscribe` e guarde o resultado num signal.
+
+## 3. Não engula o erro
+
+```ts
+try { return linguagem.analyze(codigo) } catch { return semRealce }   // esconde o motivo
+```
+
+Um `catch` assim deixou um editor sem cores e sem nenhuma pista: o erro era o do item 2. Se precisar de um plano B, registre o erro (`console.error(erro)`) e teste que o caminho normal acontece, não só que nada quebrou.
+
+## 4. `Decimal` não se compara com `<` nem com `===`
+
+`Decimal` vira texto nos operadores. `Decimal.from('9') < Decimal.from('10')` é `false`, porque `"9"` vem depois de `"10"`. E `===` compara a referência.
+
+```ts
+preco.lessThan('10')
+preco.equals('1')
+Decimal.compare(esquerda, direita)
+ArrayUtils.sortBy(pedidos, { key: (pedido) => pedido.total.toMinor(2) })
+```
+
+`toMinor(2)` devolve centavos em `bigint`, que ordena certo. `PlainDate` pode usar `<`, porque o texto ISO segue a ordem do calendário, mas para igualdade use `equals`.
+
+## 5. Ordenar e buscar texto em português
+
+`ArrayUtils.sortBy` compara com `<`, então letras acentuadas vão para o fim. Tire o acento na chave, e faça o mesmo dos dois lados de uma busca:
+
+```ts
+const semAcento = (texto: string) => StringUtils.noAccent(texto).toLowerCase()
+ArrayUtils.sortBy(pessoas, { key: (pessoa) => semAcento(pessoa.nome) })
+```
+
+## 6. Mutar no lugar exige `notify()`
+
+`lista().push(item)` não avisa ninguém, e `lista.set(lista())` com o mesmo array também não, porque a referência é igual. Prefira um valor novo, ou avise:
+
+```ts
+lista.set([...lista(), item])
+lista().push(item); lista.notify()
+```
+
+## 7. Ordem de argumentos que engana
+
+| Certo | O que acontece trocado |
+|---|---|
+| `AsyncUtils.mapConcurrent(itens, limite, funcao)` | Lista de posições vazias, sem erro |
+| `BitwiseUtils.enabledKeys(valor, mapa)` | `[]`, sem erro |
+
+O TypeScript acusa as duas trocas. Em JavaScript puro, ou com `any`, não há aviso.
+
+## 8. `debouncedValue` tem dois valores
+
+Ler `busca()` dá o texto atual; `busca.debounced()` só muda depois da pausa. Mostre o primeiro no campo e filtre pelo segundo. Em testes, avance o relógio antes de conferir o filtro.
+
+## Ao achar uma armadilha nova
+
+Reproduza num roteiro mínimo e veja se é erro de uso ou defeito da lib. Defeito se corrige na lib, com teste. Erro de uso entra aqui, com sintoma, causa e forma certa.
