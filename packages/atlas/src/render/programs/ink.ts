@@ -157,7 +157,6 @@ function paintLeaf(context: TCanvasContext, x: number, y: number, angle: number,
 
 export const ink: TCanvasProgram = {
 	scale: 0.9,
-	framesPerSecond: 24,
 	create: ({ width, height }) => {
 		const random = new Random(18)
 		const noise = new ValueNoise(6)

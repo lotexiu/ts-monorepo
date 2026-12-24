@@ -86,7 +86,6 @@ function paintBubble(color: string): TSurface['canvas'] {
 
 export const ocean: TCanvasProgram = {
 	scale: 0.8,
-	framesPerSecond: 30,
 	create: ({ width, height }) => {
 		const noise = new ValueNoise(31)
 		const random = new Random(9)

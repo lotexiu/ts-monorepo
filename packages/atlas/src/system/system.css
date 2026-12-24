@@ -94,6 +94,7 @@ html[data-animated='false'] :is(.login-screen, .login-screen *, .rest-screen, .p
 .quick-settings { display: grid; gap: 12px; width: min(320px, 88vw); padding: 10px; }
 .quick-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .quick-tile { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 8px 12px; border: var(--border-width) solid var(--outline); border-radius: var(--radius); background: var(--control-bg, var(--raised)); color: var(--text); font-size: 13px; line-height: 1.25; text-align: left; cursor: pointer; }
+.quick-tile > svg { flex: none; }
 .quick-tile:hover { border-color: var(--accent); }
 .quick-tile[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .quick-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

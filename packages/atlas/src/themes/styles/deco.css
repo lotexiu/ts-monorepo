@@ -6,7 +6,7 @@
 [data-style='deco'] h1 { text-transform: uppercase; letter-spacing: 0.16em; font-weight: 600; color: var(--accent); }
 [data-style='deco'] h2 { letter-spacing: 0.08em; }
 [data-style='deco'] .btn { border-radius: 0; text-transform: uppercase; letter-spacing: 0.09em; font-size: 12px; clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px); }
-[data-style='deco'] .btn:not([data-kind='primary']):not(.start-button) { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+[data-style='deco'] .btn:not([data-kind='primary']):not(.start-button) { --bevel: color-mix(in srgb, var(--accent) 60%, transparent); border-color: var(--bevel); background-image: linear-gradient(135deg, transparent 4.8px, var(--bevel) 4.8px 6px, transparent 6px), linear-gradient(225deg, transparent 4.8px, var(--bevel) 4.8px 6px, transparent 6px), linear-gradient(315deg, transparent 4.8px, var(--bevel) 4.8px 6px, transparent 6px), linear-gradient(45deg, transparent 4.8px, var(--bevel) 4.8px 6px, transparent 6px); background-position: 0 0, 100% 0, 100% 100%, 0 100%; background-size: 9px 9px; background-repeat: no-repeat; background-origin: border-box; }
 [data-style='deco'] .btn[data-kind='primary'], [data-style='deco'] .start-button { background: linear-gradient(135deg, var(--gold-start), var(--gold-middle) 48%, var(--gold-end)); color: #1a1206; border-color: transparent; }
 [data-style='deco'] .btn:focus-visible { outline-offset: -4px; }
 [data-style='deco'] .btn[data-icon], [data-style='deco'] .btn[data-size='small'] { letter-spacing: 0.04em; }

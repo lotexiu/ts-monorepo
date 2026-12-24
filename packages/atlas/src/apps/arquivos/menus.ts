@@ -2,6 +2,8 @@ import type { TContextAction } from '../../core/context-menu'
 import { downloadEntry, applyAsAvatar, applyAsWallpaper } from '../imagens/state'
 import { isImage, TRASH } from '../../system/files/tree'
 import type { TEntry } from '../../system/files/types'
+import { sendToDesktop } from '../../shell/desktop-drop'
+import { DESKTOP, isBaseFolder } from '../../system/files/samples'
 import { openEntry } from './open'
 import { clearTrash, clipboard, goBack, goUp, hold, inTrash, location, newFolderHere, newTextHere, paste, removeSelected, renaming, restoreSelected, select, selectedIds, selection, shownEntries, showAsList, trashedCount } from './state'
 
@@ -24,6 +26,7 @@ export function entryActions(entry: TEntry): readonly TContextAction[] {
 		{ label: 'Copiar', run: () => hold(false) },
 		{ label: 'Recortar', run: () => hold(true) },
 		...(entry.kind === 'folder' ? [{ label: 'Colar dentro', run: () => void paste(entry.id), disabled: clipboard() === undefined || several }] : [{ label: 'Baixar', run: () => void downloadEntry(entry.id), disabled: several }]),
+		...(location() === DESKTOP || entry.id === DESKTOP ? [] : [{ label: isBaseFolder(entry.id) ? 'Criar atalho na área de trabalho' : 'Mover para a área de trabalho', run: () => sendToDesktop(selectedIds()) }]),
 		{ label: 'Renomear', run: () => renaming.set(entry.id), disabled: several },
 		{ label: 'Mover para a lixeira', run: removeSelected },
 	]

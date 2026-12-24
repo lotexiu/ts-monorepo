@@ -4,7 +4,7 @@
 [data-style='clay'] .btn, [data-style='clay'] .task, [data-style='clay'] .window-button { border: 0; background: var(--surface); box-shadow: var(--neo-out); }
 [data-style='clay'] .btn:hover, [data-style='clay'] .task:hover { background: var(--surface); }
 [data-style='clay'] .btn:active, [data-style='clay'] .task[data-active], [data-style='clay'] .window-button:active { box-shadow: var(--neo-in); transform: none; }
-[data-style='clay'] .btn[data-kind='primary'] { background: var(--accent); color: var(--on-accent); box-shadow: var(--neo-out); }
+[data-style='clay'] .btn:is([data-kind='primary'], .start-button) { background: var(--accent); color: var(--on-accent); box-shadow: var(--neo-out); }
 [data-style='clay'] .field, [data-style='clay'] .listbox { border: 0; box-shadow: var(--neo-in); background: var(--surface); }
 [data-style='clay'] .card { border: 0; box-shadow: var(--neo-out); }
 [data-style='clay'] .slider-track { background: transparent; box-shadow: var(--neo-in); height: 8px; }

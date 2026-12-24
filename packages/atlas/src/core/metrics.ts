@@ -1,6 +1,7 @@
 import { FrameUtils, Series, Signal, signal } from '@lotexiu/typescript'
 import { DEFAULT_METRICS_REFRESH, FRAME_SAMPLES_KEPT, METRICS_REFRESH_CHOICES, STORAGE_KEYS } from './declarations'
 import { adaptQuality } from './quality'
+import { relieveBackdrop } from '../render/backdrop-pace'
 
 const SAMPLE_INTERVAL_MILLISECONDS = 500
 const MILLISECONDS_PER_SECOND = 1000
@@ -86,7 +87,9 @@ export function startMetrics(): () => void {
 			persistRefresh()
 		}
 		if (now - governorStart >= SAMPLE_INTERVAL_MILLISECONDS) {
-			adaptQuality((framesInGovernorWindow * MILLISECONDS_PER_SECOND) / (now - governorStart))
+			const governorRate = (framesInGovernorWindow * MILLISECONDS_PER_SECOND) / (now - governorStart)
+			adaptQuality(governorRate)
+			relieveBackdrop(governorRate)
 			governorStart = now
 			framesInGovernorWindow = 0
 		}

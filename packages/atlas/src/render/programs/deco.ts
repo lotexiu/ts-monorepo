@@ -158,7 +158,6 @@ function buildSkyline(mode: TSceneMode, width: number, height: number): { readon
 
 export const deco: TCanvasProgram = {
 	scale: 1,
-	framesPerSecond: 30,
 	create: ({ width, height }) => {
 		const random = new Random(29)
 		const unit = Math.min(width, height)

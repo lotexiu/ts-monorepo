@@ -1,4 +1,5 @@
-import { installLauncherKeys } from '../shell/launcher'
+import { followPageActivity } from '../render/backdrop-pace'
+import { installKeyShortcuts } from '../shell/key-shortcuts'
 import { followIdleness } from './idle'
 import { handleLoginKey } from './login'
 import { systemPhase } from './phase'
@@ -24,6 +25,20 @@ function followPhase(): () => void {
 	return systemPhase.subscribe(apply)
 }
 
+function refuseStrayFiles(): () => void {
+	const refuse = (event: DragEvent) => {
+		if (event.defaultPrevented || event.dataTransfer?.types.includes('Files') !== true) return
+		event.preventDefault()
+		event.dataTransfer.dropEffect = 'none'
+	}
+	window.addEventListener('dragover', refuse)
+	window.addEventListener('drop', refuse)
+	return () => {
+		window.removeEventListener('dragover', refuse)
+		window.removeEventListener('drop', refuse)
+	}
+}
+
 export function startSystem(): () => void {
 	const handleKey = (event: KeyboardEvent) => {
 		if (DARK_PHASES.includes(systemPhase())) {
@@ -35,6 +50,6 @@ export function startSystem(): () => void {
 		handleLoginKey(event)
 	}
 	window.addEventListener('keydown', handleKey)
-	const stops = [followPhase(), followIdleness(), tintScreen(), installLauncherKeys(), () => window.removeEventListener('keydown', handleKey)]
+	const stops = [followPhase(), followIdleness(), tintScreen(), installKeyShortcuts(), followPageActivity(), refuseStrayFiles(), () => window.removeEventListener('keydown', handleKey)]
 	return () => stops.forEach((stop) => stop())
 }

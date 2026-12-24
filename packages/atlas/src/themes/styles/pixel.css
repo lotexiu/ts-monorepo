@@ -11,3 +11,4 @@ html[data-animated='false'] .bg-pixel::before { animation: none; }
 [data-style='pixel'] .slider-thumb { border-radius: 0; }
 [data-style='pixel'] .switch, [data-style='pixel'] .switch-thumb, [data-style='pixel'] .slider-track, [data-style='pixel'] .slider-range { border-radius: 0; }
 [data-style='pixel'] .titlebar { border-bottom: 4px solid var(--outline); }
+[data-style='pixel'] .quick-tile { border-radius: 0; }

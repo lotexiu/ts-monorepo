@@ -3,10 +3,10 @@ import { openEntry } from '../apps/arquivos/open'
 import { evaluate, formatResult, isCalculation, plainResult, tryEvaluate } from '../apps/calculadora/evaluate'
 import { appList } from '../apps/registry'
 import { openApp } from '../core/desk'
+import { bindingOf, keyLabels } from '../core/key-bindings'
 import { notify } from '../core/notifications'
 import { entries } from '../system/files/store'
 import { iconOf, pathOf, searchEntries } from '../system/files/tree'
-import { locked } from '../system/phase'
 import { selectStyle, styleInfos } from '../themes/engine'
 import { SYSTEM_ACTIONS } from './system-actions'
 
@@ -16,7 +16,6 @@ type TCandidate = TLauncherResult & { readonly words: string }
 
 const RESULTS_SHOWN = 8
 const INITIAL_APPS: readonly string[] = ['arquivos', 'navegador', 'bloco-de-notas', 'camera', 'terminal', 'temas', 'configuracoes']
-const LAUNCHER_KEY = 'KeyK'
 const TITLE_START = 3
 const TITLE_WORD = 2
 const TITLE_ANYWHERE = 1
@@ -29,7 +28,7 @@ export const launcherIndex = signal(0)
 
 const candidates = computed<readonly TCandidate[]>(() => [
 	...appList().map((app) => ({ id: `app:${app.id}`, kind: 'Aplicativo', title: app.title, detail: app.summary, icon: app.icon, words: app.libraries.join(' '), run: () => openApp(app) })),
-	...SYSTEM_ACTIONS.map((action) => ({ id: `action:${action.id}`, kind: 'Ação', title: action.title, detail: 'Ação do sistema', icon: action.icon, words: action.words, run: action.run })),
+	...SYSTEM_ACTIONS.map((action) => ({ id: `action:${action.id}`, kind: 'Ação', title: action.title, detail: ['Ação do sistema', keyLabels(bindingOf(action.id)).join(' + ')].filter((part) => part !== '').join(' · '), icon: action.icon, words: action.words, run: action.run })),
 	...styleInfos.map((style) => ({ id: `style:${style.id}`, kind: 'Tema', title: style.label, detail: style.description, icon: 'Palette', words: 'tema estilo visual', run: () => selectStyle(style.id) })),
 ])
 
@@ -100,16 +99,4 @@ export function handleLauncherKey(event: KeyboardEvent): void {
 	else return
 	event.preventDefault()
 	event.stopPropagation()
-}
-
-export function installLauncherKeys(): () => void {
-	const handleKey = (event: KeyboardEvent) => {
-		if (event.code !== LAUNCHER_KEY || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || locked()) return
-		event.preventDefault()
-		event.stopPropagation()
-		if (launcherDialog.value()) launcherDialog.hide()
-		else if (document.querySelector('[aria-modal="true"]') === null) openLauncher()
-	}
-	window.addEventListener('keydown', handleKey, true)
-	return () => window.removeEventListener('keydown', handleKey, true)
 }

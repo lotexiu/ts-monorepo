@@ -2,7 +2,7 @@ import { IdUtils } from '@lotexiu/typescript'
 import { loadStored, removeStored, saveStored } from '../../core/blob-storage'
 import { notify } from '../../core/notifications'
 import { persistedSignal } from '../../core/persisted'
-import { createSample, sampleEntries } from './samples'
+import { createSample, DESKTOP, desktopFolder, sampleEntries } from './samples'
 import { ancestorsOf, childrenOf, cleanName, descendantsOf, findEntry, isInside, ROOT, TRASH, typeOfName, uniqueName } from './tree'
 import type { TEntry } from './types'
 
@@ -16,6 +16,14 @@ const isEntry = (stored: unknown): boolean => {
 }
 
 export const entries = persistedSignal<readonly TEntry[]>('atlas.files', sampleEntries(Date.now()), (stored) => Array.isArray(stored) && stored.every(isEntry), { followOtherTabs: true })
+
+function keepDesktopFolder(): void {
+	const desktop = findEntry(entries(), DESKTOP)
+	if (desktop === undefined) entries.set([desktopFolder(Date.now()), ...entries()])
+	else if (desktop.parent !== ROOT) entries.set(entries().map((entry) => (entry.id === DESKTOP ? { ...entry, parent: ROOT, trashedFrom: undefined } : entry)))
+}
+
+keepDesktopFolder()
 
 export const entryOf = (id: string): TEntry | undefined => findEntry(entries(), id)
 
@@ -94,7 +102,7 @@ export function renameEntry(id: string, name: string): boolean {
 
 export function moveEntries(ids: readonly string[], folder: string): number {
 	if (!isFolder(folder)) return 0
-	const moving = ids.filter((id) => entryOf(id) !== undefined && entryOf(id)!.parent !== folder && !isInside(entries(), folder, id))
+	const moving = ids.filter((id) => entryOf(id) !== undefined && entryOf(id)!.parent !== folder && id !== DESKTOP && !isInside(entries(), folder, id))
 	for (const id of moving) update(id, { parent: folder, trashedFrom: undefined, name: uniqueName(entries(), folder, entryOf(id)!.name, id) })
 	return moving.length
 }
@@ -114,7 +122,7 @@ export async function copyEntry(id: string, folder: string): Promise<TEntry | un
 }
 
 export function trashEntries(ids: readonly string[]): number {
-	const removed = ids.filter((id) => entryOf(id) !== undefined && !isInside(entries(), id, TRASH))
+	const removed = ids.filter((id) => entryOf(id) !== undefined && id !== DESKTOP && !isInside(entries(), id, TRASH))
 	for (const id of removed) update(id, { trashedFrom: entryOf(id)!.parent, parent: TRASH })
 	return removed.length
 }

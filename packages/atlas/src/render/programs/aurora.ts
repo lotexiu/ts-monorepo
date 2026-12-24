@@ -11,7 +11,6 @@ const PALETTES = {
 
 export const aurora: TCanvasProgram = {
 	scale: 0.25,
-	framesPerSecond: 30,
 	create: () => {
 		const noise = new ValueNoise(7)
 		return {

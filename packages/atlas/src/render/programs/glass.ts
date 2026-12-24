@@ -17,7 +17,6 @@ const FOLLOW_SECONDS = 0.35
 
 export const glass: TCanvasProgram = {
 	scale: 0.3,
-	framesPerSecond: 30,
 	create: () => {
 		let parallaxX = 0
 		let parallaxY = 0

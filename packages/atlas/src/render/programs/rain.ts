@@ -92,7 +92,6 @@ function paintDrop(mode: TSceneMode): TSurface['canvas'] {
 
 export const rain: TCanvasProgram = {
 	scale: 0.75,
-	framesPerSecond: 30,
 	create: ({ width, height }) => {
 		const random = new Random(31)
 		const noise = new ValueNoise(12)

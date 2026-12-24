@@ -1,10 +1,16 @@
 import { EasingUtils, ValueNoise } from '@lotexiu/typescript'
 import type { TPoint } from '@lotexiu/typescript'
-import type { TCanvasProgram } from '@lotexiu/dom'
+import type { TCanvasContext, TCanvasProgram } from '@lotexiu/dom'
 import { byMode, clamp, createSurface, mix } from './surface'
 
 const CELL_PIXELS = 15
+const FINE_PIXELS = CELL_PIXELS / 2
+const CALM_REFRESH_SECONDS = 1 / 15
+const BUSY_REFRESH_SECONDS = 1 / 30
+const STILL_DISTANCE = 0.4
 const LEVELS = 15
+const BASE_LEVEL = 0.2
+const LEVEL_STEP = 0.66 / LEVELS
 const INDEX_LEVEL_EVERY = 4
 const DRIFT_PER_SECOND = 0.011
 const POINTER_HILL = 0.17
@@ -32,7 +38,6 @@ function curveAt(stops: readonly TPoint[], progress: number): TPoint {
 
 export const contour: TCanvasProgram = {
 	scale: 0.9,
-	framesPerSecond: 20,
 	create: ({ width, height }) => {
 		const noise = new ValueNoise(90)
 		const unit = Math.min(width, height)
@@ -42,6 +47,12 @@ export const contour: TCanvasProgram = {
 		const pulses: { readonly x: number; readonly y: number; age: number }[] = []
 		const hill = { x: width / 2, y: height / 2, strength: 0 }
 		const scene = byMode((mode) => PALETTES[mode])
+		const fineColumns = columns * 2 - 1
+		const fineRows = rows * 2 - 1
+		const fineHeights = new Float32Array(fineColumns * fineRows)
+		const terrain = createSurface(width, height)
+		let refreshedAt = -Infinity
+		let refreshedPalette: unknown
 		const relief = createSurface(columns, rows)
 		const reliefImage = relief.context.createImageData(columns, rows)
 
@@ -81,40 +92,68 @@ export const contour: TCanvasProgram = {
 			relief.context.putImageData(reliefImage, 0, 0)
 		}
 
-		const traceLevel = (level: number): Path2D => {
-			const path = new Path2D()
-			for (let row = 0; row < rows - 1; row++) {
-				for (let column = 0; column < columns - 1; column++) {
+		const between = (before: number, start: number, end: number, after: number) => (9 * (start + end) - before - after) / 16
+
+		const refine = () => {
+			for (let row = 0; row < rows; row++) {
+				for (let column = 0; column < columns; column++) {
 					const offset = row * columns + column
-					const topLeft = heights[offset]
-					const topRight = heights[offset + 1]
-					const bottomRight = heights[offset + columns + 1]
-					const bottomLeft = heights[offset + columns]
-					const shape = (topLeft > level ? 8 : 0) | (topRight > level ? 4 : 0) | (bottomRight > level ? 2 : 0) | (bottomLeft > level ? 1 : 0)
-					if (shape === 0 || shape === 15) continue
-					const left = column * CELL_PIXELS
-					const top = row * CELL_PIXELS
-					const topX = left + ((level - topLeft) / (topRight - topLeft)) * CELL_PIXELS
-					const rightY = top + ((level - topRight) / (bottomRight - topRight)) * CELL_PIXELS
-					const bottomX = left + ((level - bottomLeft) / (bottomRight - bottomLeft)) * CELL_PIXELS
-					const leftY = top + ((level - topLeft) / (bottomLeft - topLeft)) * CELL_PIXELS
-					const segment = (startX: number, startY: number, endX: number, endY: number) => {
-						path.moveTo(startX, startY)
-						path.lineTo(endX, endY)
-					}
-					switch (shape) {
-						case 1: case 14: segment(left, leftY, bottomX, top + CELL_PIXELS); break
-						case 2: case 13: segment(bottomX, top + CELL_PIXELS, left + CELL_PIXELS, rightY); break
-						case 3: case 12: segment(left, leftY, left + CELL_PIXELS, rightY); break
-						case 4: case 11: segment(topX, top, left + CELL_PIXELS, rightY); break
-						case 6: case 9: segment(topX, top, bottomX, top + CELL_PIXELS); break
-						case 7: case 8: segment(left, leftY, topX, top); break
-						case 5: segment(left, leftY, topX, top); segment(bottomX, top + CELL_PIXELS, left + CELL_PIXELS, rightY); break
-						case 10: segment(topX, top, left + CELL_PIXELS, rightY); segment(left, leftY, bottomX, top + CELL_PIXELS); break
+					const target = row * 2 * fineColumns + column * 2
+					fineHeights[target] = heights[offset]
+					if (column < columns - 1) fineHeights[target + 1] = between(heights[column > 0 ? offset - 1 : offset], heights[offset], heights[offset + 1], heights[column < columns - 2 ? offset + 2 : offset + 1])
+				}
+			}
+			for (let row = 1; row < fineRows; row += 2) {
+				const above = row - 1
+				const below = row + 1
+				const farAbove = Math.max(0, row - 3)
+				const farBelow = Math.min(fineRows - 1, row + 3)
+				for (let column = 0; column < fineColumns; column++) {
+					fineHeights[row * fineColumns + column] = between(fineHeights[farAbove * fineColumns + column], fineHeights[above * fineColumns + column], fineHeights[below * fineColumns + column], fineHeights[farBelow * fineColumns + column])
+				}
+			}
+		}
+
+		const traceLevels = (): readonly Path2D[] => {
+			refine()
+			const paths = Array.from({ length: LEVELS }, () => new Path2D())
+			for (let row = 0; row < fineRows - 1; row++) {
+				for (let column = 0; column < fineColumns - 1; column++) {
+					const offset = row * fineColumns + column
+					const topLeft = fineHeights[offset]
+					const topRight = fineHeights[offset + 1]
+					const bottomRight = fineHeights[offset + fineColumns + 1]
+					const bottomLeft = fineHeights[offset + fineColumns]
+					const lowest = Math.max(0, Math.ceil((Math.min(topLeft, topRight, bottomRight, bottomLeft) - BASE_LEVEL) / LEVEL_STEP))
+					const highest = Math.min(LEVELS - 1, Math.floor((Math.max(topLeft, topRight, bottomRight, bottomLeft) - BASE_LEVEL) / LEVEL_STEP))
+					for (let index = lowest; index <= highest; index++) {
+						const level = BASE_LEVEL + index * LEVEL_STEP
+						const shape = (topLeft > level ? 8 : 0) | (topRight > level ? 4 : 0) | (bottomRight > level ? 2 : 0) | (bottomLeft > level ? 1 : 0)
+						if (shape === 0 || shape === 15) continue
+						const left = column * FINE_PIXELS
+						const top = row * FINE_PIXELS
+						const topX = left + ((level - topLeft) / (topRight - topLeft)) * FINE_PIXELS
+						const rightY = top + ((level - topRight) / (bottomRight - topRight)) * FINE_PIXELS
+						const bottomX = left + ((level - bottomLeft) / (bottomRight - bottomLeft)) * FINE_PIXELS
+						const leftY = top + ((level - topLeft) / (bottomLeft - topLeft)) * FINE_PIXELS
+						const segment = (startX: number, startY: number, endX: number, endY: number) => {
+							paths[index].moveTo(startX, startY)
+							paths[index].lineTo(endX, endY)
+						}
+						switch (shape) {
+							case 1: case 14: segment(left, leftY, bottomX, top + FINE_PIXELS); break
+							case 2: case 13: segment(bottomX, top + FINE_PIXELS, left + FINE_PIXELS, rightY); break
+							case 3: case 12: segment(left, leftY, left + FINE_PIXELS, rightY); break
+							case 4: case 11: segment(topX, top, left + FINE_PIXELS, rightY); break
+							case 6: case 9: segment(topX, top, bottomX, top + FINE_PIXELS); break
+							case 7: case 8: segment(left, leftY, topX, top); break
+							case 5: segment(left, leftY, topX, top); segment(bottomX, top + FINE_PIXELS, left + FINE_PIXELS, rightY); break
+							case 10: segment(topX, top, left + FINE_PIXELS, rightY); segment(left, leftY, bottomX, top + FINE_PIXELS); break
+						}
 					}
 				}
 			}
-			return path
+			return paths
 		}
 
 		const labelPlaces = (level: number): readonly { readonly x: number; readonly y: number; readonly angle: number }[] => {
@@ -134,6 +173,43 @@ export const contour: TCanvasProgram = {
 			return places
 		}
 
+		const drawTerrain = (context: TCanvasContext, palette: (typeof PALETTES)['dark' | 'light'], seconds: number) => {
+			measure(seconds)
+			shadeRelief(palette)
+			context.imageSmoothingQuality = 'high'
+			context.drawImage(relief.canvas, -CELL_PIXELS / 2, -CELL_PIXELS / 2, columns * CELL_PIXELS, rows * CELL_PIXELS)
+			traceLevels().forEach((path, index) => {
+				const major = index % INDEX_LEVEL_EVERY === 0
+				context.strokeStyle = major ? palette.indexLine : palette.line
+				context.lineWidth = major ? 1.7 : 1
+				context.stroke(path)
+			})
+			context.strokeStyle = palette.grid
+			context.lineWidth = 1
+			context.beginPath()
+			const gridStep = unit * 0.16
+			for (let x = gridStep / 2; x < width; x += gridStep) { context.moveTo(x, 0); context.lineTo(x, height) }
+			for (let y = gridStep / 2; y < height; y += gridStep) { context.moveTo(0, y); context.lineTo(width, y) }
+			context.stroke()
+			context.font = `600 ${Math.max(9, Math.round(unit * 0.0125))}px 'IBM Plex Sans', system-ui, sans-serif`
+			context.textAlign = 'center'
+			context.textBaseline = 'middle'
+			for (let index = INDEX_LEVEL_EVERY; index < LEVELS; index += INDEX_LEVEL_EVERY) {
+				for (const place of labelPlaces(BASE_LEVEL + index * LEVEL_STEP)) {
+					const text = String(400 + index * METERS_PER_LEVEL)
+					const half = context.measureText(text).width / 2 + 4
+					context.save()
+					context.translate(place.x, place.y)
+					context.rotate(place.angle)
+					context.fillStyle = palette.labelBack
+					context.fillRect(-half, -7, half * 2, 14)
+					context.fillStyle = palette.label
+					context.fillText(text, 0, 0.5)
+					context.restore()
+				}
+			}
+		}
+
 		return {
 			pointerDown: (point) => {
 				pulses.push({ ...point, age: 0 })
@@ -146,47 +222,18 @@ export const contour: TCanvasProgram = {
 					hill.x += (pointer.x - hill.x) * follow
 					hill.y += (pointer.y - hill.y) * follow
 				}
-				hill.strength += ((pointer === undefined || !animated ? 0 : 1) - hill.strength) * follow
+				const target = pointer === undefined || !animated ? 0 : 1
+				const distance = pointer === undefined ? 0 : Math.hypot(pointer.x - hill.x, pointer.y - hill.y)
+				hill.strength += (target - hill.strength) * follow
 				pulses.forEach((pulse) => (pulse.age += deltaSeconds))
 				while (pulses.length > 0 && pulses[0].age > 2) pulses.shift()
-				measure(seconds)
-				shadeRelief(palette)
-				context.imageSmoothingQuality = 'high'
-				context.drawImage(relief.canvas, -CELL_PIXELS / 2, -CELL_PIXELS / 2, columns * CELL_PIXELS, rows * CELL_PIXELS)
-				const base = 0.2
-				const step = 0.66 / LEVELS
-				for (let index = 0; index < LEVELS; index++) {
-					const level = base + index * step
-					const path = traceLevel(level)
-					const major = index % INDEX_LEVEL_EVERY === 0
-					context.strokeStyle = major ? palette.indexLine : palette.line
-					context.lineWidth = major ? 1.7 : 1
-					context.stroke(path)
+				const isBusy = pulses.length > 0 || Math.abs(target - hill.strength) > 0.02 || distance > STILL_DISTANCE
+				if (refreshedPalette !== palette || !animated || seconds - refreshedAt >= (isBusy ? BUSY_REFRESH_SECONDS : CALM_REFRESH_SECONDS)) {
+					refreshedAt = seconds
+					refreshedPalette = palette
+					drawTerrain(terrain.context, palette, seconds)
 				}
-				context.strokeStyle = palette.grid
-				context.lineWidth = 1
-				context.beginPath()
-				const gridStep = unit * 0.16
-				for (let x = gridStep / 2; x < width; x += gridStep) { context.moveTo(x, 0); context.lineTo(x, height) }
-				for (let y = gridStep / 2; y < height; y += gridStep) { context.moveTo(0, y); context.lineTo(width, y) }
-				context.stroke()
-				context.font = `600 ${Math.max(9, Math.round(unit * 0.0125))}px 'IBM Plex Sans', system-ui, sans-serif`
-				context.textAlign = 'center'
-				context.textBaseline = 'middle'
-				for (let index = INDEX_LEVEL_EVERY; index < LEVELS; index += INDEX_LEVEL_EVERY) {
-					for (const place of labelPlaces(base + index * step)) {
-						const text = String(400 + index * METERS_PER_LEVEL)
-						const half = context.measureText(text).width / 2 + 4
-						context.save()
-						context.translate(place.x, place.y)
-						context.rotate(place.angle)
-						context.fillStyle = palette.labelBack
-						context.fillRect(-half, -7, half * 2, 14)
-						context.fillStyle = palette.label
-						context.fillText(text, 0, 0.5)
-						context.restore()
-					}
-				}
+				context.drawImage(terrain.canvas, 0, 0, width, height)
 				const progress = animated ? EasingUtils.easeInOut(clamp((seconds % HIKE_SECONDS) / (HIKE_SECONDS * 0.86))) : 0.7
 				const place = (portion: number) => {
 					const point = curveAt(TRAIL_STOPS, portion)

@@ -125,7 +125,6 @@ function figureTimeline(age: number): { readonly stars: number; readonly lines: 
 
 export const space: TCanvasProgram = {
 	scale: 1,
-	framesPerSecond: 30,
 	create: ({ width, height }) => {
 		const random = new Random(77)
 		const unit = Math.min(width, height)

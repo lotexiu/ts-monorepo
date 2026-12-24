@@ -7,5 +7,6 @@ export type THelpTopic = {
 	readonly summary: string
 	readonly sections: readonly THelpSection[]
 	readonly demo?: string
+	readonly panel?: 'keys'
 	readonly related: readonly string[]
 }

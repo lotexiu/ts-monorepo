@@ -9,6 +9,9 @@ const GLASS_BORDER = 13
 const GLASS_INSET = 2
 const GLASS_COLORS = ['#b81f38', '#1b4db4', '#d99a1c', '#128258', '#6f2aa0', '#1488ae', '#cf5f1e']
 const LEAD = '#17171d'
+const LEAD_SHINE = '#5d5e6b'
+const SHINE_DEPTH = 3.6
+const GOLD_INDEX = 2
 
 const rounded = (value: number) => Math.round(value * 10) / 10
 
@@ -74,12 +77,15 @@ export function stainedFrameMarkup(width: number, height: number, seed: string):
 	const random = new Random(seed)
 	const inner = GLASS_INSET + GLASS_BORDER
 	const pieces: string[] = []
+	const shines: string[] = []
+	const identifier = `glass-${seed.replace(/[^\w-]/g, '-')}`
+	const gradientOf = (index: number) => `${identifier}-${index}`
 	let previous = -1
 	const nextColor = () => {
 		let index = random.int(0, GLASS_COLORS.length - 1)
 		if (index === previous) index = (index + 1) % GLASS_COLORS.length
 		previous = index
-		return GLASS_COLORS[index]
+		return `url(#${gradientOf(index)})`
 	}
 	const piece = (points: string) => pieces.push(`<path class="glass-piece" d="M${points}Z" fill="${nextColor()}" />`)
 	const sides = [
@@ -92,9 +98,11 @@ export function stainedFrameMarkup(width: number, height: number, seed: string):
 		const cuts = glassCuts(Math.max(0, side.length), random)
 		const slants = cuts.map((_cut, index) => (index === 0 || index === cuts.length - 1 ? 0 : (random.uniform() - 0.5) * 14))
 		cuts.slice(1).forEach((cut, index) => piece(`${side.place(cuts[index] - slants[index], 0)}L${side.place(cut - slants[index + 1], 0)}L${side.place(cut + slants[index + 1], GLASS_BORDER)}L${side.place(cuts[index] + slants[index], GLASS_BORDER)}`))
+		cuts.slice(1).forEach((cut, index) => shines.push(`M${side.place(cuts[index] + 6, SHINE_DEPTH)}L${side.place(cuts[index] + (cut - cuts[index]) * (0.35 + random.uniform() * 0.4), SHINE_DEPTH)}`))
 	})
 	const corners = [[GLASS_INSET, GLASS_INSET], [width - inner, GLASS_INSET], [width - inner, height - inner], [GLASS_INSET, height - inner]]
-		.map(([left, top]) => `<rect class="glass-piece" x="${left}" y="${top}" width="${GLASS_BORDER}" height="${GLASS_BORDER}" fill="#d99a1c" />`)
+		.map(([left, top]) => `<rect class="glass-piece" x="${left}" y="${top}" width="${GLASS_BORDER}" height="${GLASS_BORDER}" fill="url(#${gradientOf(GOLD_INDEX)})" />`)
 		.join('')
-	return `<svg class="window-frame-art" width="${width}" height="${height}" aria-hidden="true"><rect x="${GLASS_INSET}" y="${GLASS_INSET}" width="${Math.max(0, width - GLASS_INSET * 2)}" height="${Math.max(0, height - GLASS_INSET * 2)}" rx="3" fill="${LEAD}" /><rect x="${inner}" y="${inner}" width="${Math.max(0, width - inner * 2)}" height="${Math.max(0, height - inner * 2)}" fill="var(--surface)" /><g stroke="${LEAD}" stroke-width="3" stroke-linejoin="round">${pieces.join('')}${corners}</g><rect x="${inner}" y="${inner}" width="${Math.max(0, width - inner * 2)}" height="${Math.max(0, height - inner * 2)}" fill="none" stroke="${LEAD}" stroke-width="4" /></svg>`
+	const gradients = GLASS_COLORS.map((color, index) => `<linearGradient id="${gradientOf(index)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="color-mix(in srgb, ${color}, white 42%)" /><stop offset="0.4" stop-color="${color}" /><stop offset="0.62" stop-color="color-mix(in srgb, ${color}, white 16%)" /><stop offset="1" stop-color="color-mix(in srgb, ${color}, black 38%)" /></linearGradient>`).join('')
+	return `<svg class="window-frame-art" width="${width}" height="${height}" aria-hidden="true"><defs>${gradients}</defs><rect x="${GLASS_INSET}" y="${GLASS_INSET}" width="${Math.max(0, width - GLASS_INSET * 2)}" height="${Math.max(0, height - GLASS_INSET * 2)}" rx="3" fill="${LEAD}" /><rect x="${inner}" y="${inner}" width="${Math.max(0, width - inner * 2)}" height="${Math.max(0, height - inner * 2)}" fill="var(--surface)" /><g stroke="${LEAD}" stroke-width="3" stroke-linejoin="round">${pieces.join('')}${corners}</g><path d="${shines.join('')}" fill="none" stroke="rgba(255, 255, 255, 0.55)" stroke-width="1.6" stroke-linecap="round" /><rect x="${GLASS_INSET - 0.5}" y="${GLASS_INSET - 0.5}" width="${Math.max(0, width - GLASS_INSET * 2 + 1)}" height="${Math.max(0, height - GLASS_INSET * 2 + 1)}" rx="3" fill="none" stroke="${LEAD_SHINE}" stroke-width="0.8" /><rect x="${inner}" y="${inner}" width="${Math.max(0, width - inner * 2)}" height="${Math.max(0, height - inner * 2)}" fill="none" stroke="${LEAD}" stroke-width="4" /></svg>`
 }

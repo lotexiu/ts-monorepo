@@ -11,7 +11,7 @@ export const SORT_LABELS: Readonly<Record<TSortKey, string>> = { name: 'Nome', m
 export const SORT_KEYS = Object.keys(SORT_LABELS) as readonly TSortKey[]
 export const ENTRY_DRAG_TYPE = 'application/x-atlas-entries'
 
-const PLACE_ICONS: Readonly<Record<string, string>> = { documentos: 'FileText', imagens: 'Images', downloads: 'Download' }
+const PLACE_ICONS: Readonly<Record<string, string>> = { 'area-de-trabalho': 'Monitor', documentos: 'FileText', imagens: 'Images', downloads: 'Download' }
 
 const VISITS_KEPT = 50
 

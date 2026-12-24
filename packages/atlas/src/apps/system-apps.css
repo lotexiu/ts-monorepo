@@ -1,8 +1,8 @@
-.files { height: 100%; display: grid; grid-template-columns: 178px minmax(0, 1fr); container: files / size; }
+.files { height: 100%; display: grid; grid-template-columns: 194px minmax(0, 1fr); container: files / size; }
 .files-places { display: flex; flex-direction: column; gap: 2px; min-height: 0; padding: 10px 8px; overflow: auto; border-right: var(--border-width) solid var(--outline); background: color-mix(in srgb, var(--bg) 22%, transparent); }
 .files-place { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 6px 10px; border: 0; border-radius: var(--radius); background: transparent; color: inherit; text-align: left; cursor: pointer; }
 .files-place > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.files-place:hover, .files-place[data-over] { background: var(--accent-soft); }
+.files-place:hover, .files-place:is([data-over], [data-drop-hover]) { background: var(--accent-soft); }
 .files-place[aria-current='page'] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
 .files-place:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .files-space { margin-top: auto; padding: 10px; }
@@ -11,14 +11,14 @@
 .files-toolbar .field { width: 170px; flex: 0 1 170px; min-width: 70px; margin-left: auto; }
 .files-crumbs { display: flex; align-items: center; gap: 2px; min-width: 0; overflow: hidden; padding: 0 10px 8px; border-bottom: var(--border-width) solid var(--outline); font-size: 13px; }
 .files-crumbs button { max-width: 180px; padding: 3px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; border-radius: var(--radius); background: transparent; color: inherit; cursor: pointer; }
-.files-crumbs button:hover, .files-crumbs button[data-over] { background: var(--accent-soft); }
+.files-crumbs button:hover, .files-crumbs button:is([data-over], [data-drop-hover]) { background: var(--accent-soft); }
 .files-crumbs > span:last-child button { font-weight: 600; }
 .files-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); align-content: start; gap: 6px; padding: 10px; overflow: auto; outline: none; user-select: none; }
-.files-list[data-over] { box-shadow: inset 0 0 0 2px var(--accent); }
+.files-list:is([data-over], [data-drop-hover]) { box-shadow: inset 0 0 0 2px var(--accent); }
 .files-list > .empty { grid-column: 1 / -1; }
 .files-entry { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 8px 4px; border: 1px solid transparent; border-radius: var(--radius); background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: default; }
 .files-entry:hover { background: color-mix(in srgb, var(--accent-soft) 60%, transparent); }
-.files-entry[aria-selected='true'], .files-entry[data-over] { background: var(--accent-soft); border-color: var(--accent); }
+.files-entry[aria-selected='true'], .files-entry:is([data-over], [data-drop-hover]) { background: var(--accent-soft); border-color: var(--accent); }
 .files-entry:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .files-entry[data-held] { opacity: 0.5; }
 .files-thumb { display: grid; place-items: center; width: 92px; height: 66px; color: var(--accent); }
@@ -29,6 +29,8 @@
 .files-list[data-layout='list'] { grid-template-columns: minmax(0, 1fr); gap: 1px; }
 .files-list[data-layout='list'] .files-entry { grid-template-columns: 40px minmax(0, 1fr) 84px 128px; justify-items: start; align-items: center; gap: 10px; padding: 4px 10px; font-size: 13px; }
 .files-list[data-layout='list'] .files-thumb { width: 38px; height: 28px; }
+.files-list[data-layout='list'] .files-thumb svg { width: 22px; height: 22px; }
+.files-list[data-layout='list'] .files-thumb img { border-radius: 3px; box-shadow: none; }
 .files-list[data-layout='list'] .files-name { display: block; white-space: nowrap; text-overflow: ellipsis; text-align: left; }
 .files-list[data-layout='list'] .files-detail { display: block; }
 .files-entry .desk-icon-rename { font-size: inherit; }

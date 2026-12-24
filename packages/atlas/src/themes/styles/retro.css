@@ -1,5 +1,5 @@
 .bg-retro { position: absolute; inset: 0; background: var(--bg); }
-[data-style='retro'] .window, [data-style='retro'] .taskbar, [data-style='retro'] .btn, [data-style='retro'] .card, [data-style='retro'] .popup { border-radius: 0; }
+[data-style='retro'] .window, [data-style='retro'] .taskbar, [data-style='retro'] .btn, [data-style='retro'] .card, [data-style='retro'] .popup, [data-style='retro'] .task { border-radius: 0; }
 [data-style='retro'] .window { border: 2px solid; border-color: #fff #404040 #404040 #fff; padding: 2px; box-shadow: 1px 1px 0 #000; }
 [data-style='retro'] .titlebar { border: 0; margin: 0; padding: 0 3px 0 6px; }
 [data-style='retro'] .window-button { width: 20px; height: 18px; border: 2px solid; border-color: #fff #404040 #404040 #fff; border-radius: 0; background: var(--surface); color: var(--text); }
@@ -11,5 +11,6 @@
 [data-style='retro'] .card { border: 2px solid; border-color: #404040 #fff #fff #404040; background: transparent; }
 [data-style='retro'] .window-body { background: var(--surface); }
 [data-style='retro'] .desk-icon { color: #fff; }
-[data-style='retro'] .btn[data-kind='primary'] { background: var(--accent); color: var(--on-accent); }
+[data-style='retro'] .btn:is([data-kind='primary'], .start-button) { background: var(--accent); color: var(--on-accent); }
 [data-style='retro'] .task[data-active] { background: var(--surface); color: var(--text); }
+[data-style='retro'] .quick-tile { border-radius: 0; }

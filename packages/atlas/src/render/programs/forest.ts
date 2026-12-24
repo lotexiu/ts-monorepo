@@ -127,7 +127,6 @@ function paintSky(mode: TSceneMode, width: number, height: number): TSurface['ca
 
 export const forest: TCanvasProgram = {
 	scale: 0.85,
-	framesPerSecond: 30,
 	create: ({ width, height }) => {
 		const random = new Random(5)
 		const noise = new ValueNoise(17)

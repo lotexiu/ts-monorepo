@@ -1,4 +1,7 @@
 import { computed, signal } from '@lotexiu/typescript'
+import { DESKTOP } from '../system/files/samples'
+import { entries, entryOf, renameEntry, trashEntries } from '../system/files/store'
+import { childrenOf } from '../system/files/tree'
 import { notify } from './notifications'
 import { isBoolean, isOneOf, persistedSignal } from './persisted'
 import { deskArea } from './viewport'
@@ -8,6 +11,7 @@ export type TShortcut = {
 	readonly label: string
 	readonly appId?: string
 	readonly url?: string
+	readonly entryId?: string
 	readonly x: number
 	readonly y: number
 }
@@ -109,12 +113,52 @@ const isShortcutList = (stored: unknown): boolean => Array.isArray(stored) && st
 
 export const shortcuts = persistedSignal<readonly TShortcut[]>('atlas.shortcuts', defaultShortcuts(), isShortcutList)
 
-export const placedShortcuts = computed(() => placeWithin(shortcuts(), deskArea()))
+const FILE_PREFIX = 'arquivo:'
+const UNPLACED: TPoint = { x: Infinity, y: Infinity }
+
+const isPositionMap = (stored: unknown): boolean => typeof stored === 'object' && stored !== null && Object.values(stored).every((point) => typeof point?.x === 'number' && typeof point?.y === 'number')
+
+const filePositions = persistedSignal<Readonly<Record<string, TPoint>>>('atlas.shortcuts.files', {}, isPositionMap)
+
+export const desktopFileId = (entryId: string): string => `${FILE_PREFIX}${entryId}`
+
+export const isDesktopFile = (shortcutId: string): boolean => shortcutId.startsWith(FILE_PREFIX)
+
+const desktopFiles = computed<readonly TShortcut[]>(() => childrenOf(entries(), DESKTOP).map((entry) => ({ id: desktopFileId(entry.id), entryId: entry.id, label: entry.name, ...(filePositions()[entry.id] ?? UNPLACED) })))
+
+const isReachable = (shortcut: TShortcut): boolean => shortcut.entryId === undefined || entryOf(shortcut.entryId) !== undefined
+
+const allShortcuts = computed<readonly TShortcut[]>(() => [...shortcuts().filter(isReachable), ...desktopFiles()])
+
+export const placedShortcuts = computed(() => placeWithin(allShortcuts(), deskArea()))
 
 export const selectedShortcuts = signal<ReadonlySet<string>>(new Set())
 
 function place(positions: ReadonlyMap<string, TPoint>): void {
-	shortcuts.update((list) => list.map((shortcut) => ({ ...shortcut, ...positions.get(shortcut.id) })))
+	const files = [...positions].filter(([id]) => isDesktopFile(id)).map(([id, point]) => [id.slice(FILE_PREFIX.length), point] as const)
+	if (files.length > 0) filePositions.set({ ...filePositions(), ...Object.fromEntries(files) })
+	if (files.length < positions.size) shortcuts.update((list) => list.map((shortcut) => ({ ...shortcut, ...positions.get(shortcut.id) })))
+}
+
+function rememberFilePositions(): void {
+	const files = placedShortcuts().filter((shortcut) => isDesktopFile(shortcut.id))
+	const known = filePositions()
+	const isCurrent = files.length === Object.keys(known).length && files.every((shortcut) => known[shortcut.entryId ?? ''] !== undefined)
+	if (!isCurrent) filePositions.set(Object.fromEntries(files.map((shortcut) => [shortcut.entryId, known[shortcut.entryId ?? ''] ?? { x: shortcut.x, y: shortcut.y }])))
+}
+
+export function placeFilesAt(entryIds: readonly string[], point: TPoint, area: TArea): void {
+	const arriving = new Set(entryIds.map(desktopFileId))
+	const taken: TPoint[] = placedShortcuts().filter((shortcut) => !arriving.has(shortcut.id))
+	const wanted = { x: point.x - iconCell().width / 2, y: point.y - iconCell().height / 2 }
+	const positions = new Map<string, TPoint>()
+	for (const id of arriving) {
+		const isFree = !shortcutSnap() && fits(wanted, area) && !taken.some((other) => overlaps(other, wanted))
+		const cell = isFree ? { x: clamp(wanted.x, area.width), y: clamp(wanted.y, area.height) } : (nearestFreeCell(wanted, area, taken) ?? wanted)
+		positions.set(id, cell)
+		taken.push(cell)
+	}
+	place(positions)
 }
 
 export function moveShortcuts(ids: ReadonlySet<string>, deltaX: number, deltaY: number, area: TArea): void {
@@ -171,6 +215,10 @@ export function shortcutInDirection(fromId: string, direction: TDirection): stri
 export function renameShortcut(id: string, label: string): void {
 	const trimmed = label.trim()
 	if (trimmed === '') return
+	if (isDesktopFile(id)) {
+		renameEntry(id.slice(FILE_PREFIX.length), trimmed)
+		return
+	}
 	shortcuts.update((list) => list.map((shortcut) => (shortcut.id === id ? { ...shortcut, label: trimmed } : shortcut)))
 }
 
@@ -181,19 +229,33 @@ export function addShortcut(shortcut: Omit<TShortcut, 'id' | 'x' | 'y'>, area: T
 	notify('Atalho criado', `${shortcut.label} está na área de trabalho.`)
 }
 
+export function linkFolder(entryId: string, label: string, point?: TPoint): void {
+	if (shortcuts().some((shortcut) => shortcut.entryId === entryId)) return
+	const area = deskArea()
+	const taken = placedShortcuts()
+	const cell = (point === undefined ? freeCellsIn(area, taken)[0] : nearestFreeCell({ x: point.x - iconCell().width / 2, y: point.y - iconCell().height / 2 }, area, taken)) ?? { x: GRID_MARGIN, y: GRID_MARGIN }
+	shortcuts.update((list) => [...list, { id: `pasta-${entryId}`, entryId, label, ...cell }])
+}
+
 export function removeShortcuts(ids: ReadonlySet<string>): void {
-	shortcuts.update((list) => list.filter((shortcut) => !ids.has(shortcut.id)))
+	const files = [...ids].filter(isDesktopFile).map((id) => id.slice(FILE_PREFIX.length))
+	const trashed = trashEntries(files)
+	if (trashed > 0) notify('Foi para a lixeira', trashed === 1 ? (entryOf(files[0])?.name ?? '') : `${trashed} itens`)
+	if (files.length < ids.size) shortcuts.update((list) => list.filter((shortcut) => !ids.has(shortcut.id)))
 	selectedShortcuts.set(new Set())
 }
 
 export function arrangeShortcuts(area: TArea): void {
-	shortcuts.update((list) => list.map((shortcut, index) => ({ ...shortcut, ...gridPosition(index, area) })))
+	place(new Map(allShortcuts().map((shortcut, index) => [shortcut.id, gridPosition(index, area)])))
 }
 
 export function restoreDefaultShortcuts(): void {
 	shortcuts.set(defaultShortcuts())
+	settleShortcuts(new Set(desktopFiles().map((file) => file.id)), deskArea())
 }
 
+rememberFilePositions()
+entries.subscribe(rememberFilePositions)
 shortcutIconSize.subscribe(() => alignShortcuts(deskArea()))
 shortcutFlow.subscribe(() => arrangeShortcuts(deskArea()))
 shortcutSnap.subscribe(() => {

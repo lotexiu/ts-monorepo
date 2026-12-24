@@ -74,7 +74,6 @@ function tracePartially(context: TCanvasContext, stroke: TStroke, progress: numb
 }
 
 export const blueprint: TCanvasProgram = {
-	framesPerSecond: 30,
 	create: () => ({
 		frame: ({ context, width, height, seconds, settings, animated }) => {
 			const size = Math.min(height * HEIGHT_SHARE, MAXIMUM_SIZE)

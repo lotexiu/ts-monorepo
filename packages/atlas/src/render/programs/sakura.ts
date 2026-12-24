@@ -186,7 +186,6 @@ function paintTree(mode: TSceneMode, width: number, height: number, blossoms: re
 
 export const sakura: TCanvasProgram = {
 	scale: 0.85,
-	framesPerSecond: 30,
 	create: ({ width, height }) => {
 		const noise = new ValueNoise(5)
 		const random = new Random(13)

@@ -31,7 +31,6 @@ function handleWhileSwitching(event: KeyboardEvent): boolean {
 function shortcutFor(event: KeyboardEvent): (() => void) | undefined {
 	if (!event.altKey || event.ctrlKey || event.metaKey) return undefined
 	if (optionKeyTypesText && cameFrom(event, TEXT_SELECTOR)) return undefined
-	if (event.code === 'KeyW') return () => overviewDialog.toggle()
 	const whileOverviewIsClosed = (run: () => void) => () => {
 		if (!overviewDialog.value()) run()
 	}

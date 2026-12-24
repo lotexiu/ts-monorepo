@@ -6,6 +6,7 @@ export function followRevealOrigin(): () => void {
 	origin.x = window.innerWidth / 2
 	origin.y = window.innerHeight / 2
 	const remember = (event: PointerEvent) => {
+		if (!event.isTrusted) return
 		origin.x = event.clientX
 		origin.y = event.clientY
 	}
