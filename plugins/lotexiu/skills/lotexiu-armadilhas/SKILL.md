@@ -139,7 +139,7 @@ O foco é da lib. Não chame `focus()` ao montar:
 - Ligando `FocusUtils.trap` à mão depois que o foco já entrou, passe o segundo argumento: o elemento que estava focado antes. `useFocusTrap` e `focusTrap` já fazem isso.
 - No Angular, o conteúdo projetado (`<ng-content>`) nasce antes de o painel abrir. Uma diretiva que foca ao ser criada age cedo demais; use a marca.
 
-`label`, `described`, `data-autofocus` e a entrada na ordem do Tab existem a partir das versões seguintes a `typescript` 3.4.0 e `dom` 2.3.0.
+`label`, `described`, `data-autofocus` e a entrada na ordem do Tab existem a partir de `typescript` 3.5.0 e `dom` 2.4.0. A volta do foco com `autoFocus` pede também `react` 2.0.2 ou `svelte` 1.0.2.
 
 ## Ao achar uma armadilha nova
 
