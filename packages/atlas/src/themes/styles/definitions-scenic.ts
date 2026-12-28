@@ -204,4 +204,37 @@ export const CLOCK = createDeskStyle({
 	frame: 'clock',
 })
 
-export const SCENIC_STYLES = [CLOCK, RAIN, FOREST, INK, DECO, CONTOUR, STAINED]
+export const VAPORWAVE = createDeskStyle({
+	id: 'vaporwave',
+	label: 'Vaporwave',
+	description: 'Piso xadrez sem fim, colunas gregas e um pôr do sol tocando numa janela de computador antigo. Clique para distorcer a fita.',
+	inspiration: 'Capas de vaporwave, fitas VHS, computadores dos anos 90',
+	seed: '#ff7ac6',
+	neutralChroma: 0.035,
+	tones: { background: { dark: 10, light: 84 }, surface: { dark: 16, light: 96 }, raised: { dark: 23, light: 100 }, outline: { dark: 56, light: 52 }, accent: { dark: 78, light: 44 }, onBackground: { dark: 96, light: 12 }, onSurface: { dark: 95, light: 13 }, muted: { dark: 75, light: 38 } },
+	adjustments: COMMON_ADJUSTMENTS,
+	decorate: ({ mode, color }) => {
+		const bar = (mode === 'dark' ? ['#8f1f78', '#5a3bb8', '#0f7a78'] : ['#ffa9d6', '#cdbcff', '#a4f2df']).map((shade) => followAccent(shade))
+		const [bright, dim] = mode === 'dark' ? [followAccent('#e9b8f0', 0.75), followAccent('#1a0838', 0.95)] : ['#ffffff', followAccent('#8d5a80', 0.9)]
+		return {
+			'window-bg': color('surface'),
+			'titlebar-bg': `linear-gradient(90deg, ${bar.join(', ')})`,
+			'title-text': mode === 'dark' ? '#ffffff' : '#2b1033',
+			'window-border': `2px solid ${color('outline')}`,
+			'window-shadow': `7px 7px 0 ${followAccent('#3a1458', 0.35)}`,
+			'window-shadow-active': `7px 7px 0 ${followAccent('#ff7ac6', 0.6)}, 14px 14px 0 ${followAccent('#37dcc0', 0.45)}`,
+			blur: '0px',
+			radius: '0px',
+			'taskbar-bg': color('surface', 0.97),
+			'card-bg': color('raised', 0.6),
+			'control-bg': color('raised'),
+			font: "'Work Sans', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif",
+			'bevel-bright': bright,
+			'bevel-dim': dim,
+			'tape-line': `linear-gradient(90deg, ${bar.join(', ')})`,
+		}
+	},
+	backdrop: 'vaporwave',
+})
+
+export const SCENIC_STYLES = [CLOCK, VAPORWAVE, RAIN, FOREST, INK, DECO, CONTOUR, STAINED]

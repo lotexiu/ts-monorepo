@@ -14,8 +14,9 @@ import { sakura } from './sakura'
 import { space } from './space'
 import { stained } from './stained'
 import { terminal } from './terminal'
+import { vaporwave } from './vaporwave'
 
-export const BACKGROUND_PROGRAMS: Readonly<Record<string, TCanvasProgram>> = { aurora, blueprint, clock, contour, deco, forest, glass, ink, ocean, rain, sakura, space, stained, terminal }
+export const BACKGROUND_PROGRAMS: Readonly<Record<string, TCanvasProgram>> = { aurora, blueprint, clock, contour, deco, forest, glass, ink, ocean, rain, sakura, space, stained, terminal, vaporwave }
 
 export const PROGRAMS = new Map<string, TCanvasProgram>([
 	...Object.entries(BACKGROUND_PROGRAMS).map(([id, program]): [string, TCanvasProgram] => [`background:${id}`, program]),

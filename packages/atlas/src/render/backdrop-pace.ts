@@ -2,6 +2,7 @@ import { computed, LoadGovernor, signal } from '@lotexiu/typescript'
 import type { TCanvasPace } from '@lotexiu/dom'
 import { windowDesk } from '../core/desk'
 import { isBetween, isBoolean, isOneOf, persistedSignal } from '../core/persisted'
+import { SOUNDSCAPES } from '../audio/soundscapes'
 import { threads } from '../core/threads'
 import { systemPhase } from '../system/phase'
 import type { TSystemPhase } from '../system/phase'
@@ -46,7 +47,8 @@ export const backdropSummary = computed(() => {
 	if (background === undefined) return 'Este tema não tem fundo animado em canvas: não há o que limitar.'
 	if (framesAllowed() === 0) return 'Agora: pausado.'
 	const reading = background.framesPerSecond === 0 ? 'Agora: medindo' : `Agora: ${Math.round(background.framesPerSecond)} quadros/s, ${background.averageMilliseconds.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ms cada`
-	return isRelieving() ? `${reading}. Reduzido até a mesa voltar a ficar fluida.` : `${reading}.`
+	const silence = background.program in SOUNDSCAPES ? '' : ' Este fundo não tem som.'
+	return `${reading}.${isRelieving() ? ' Reduzido até a mesa voltar a ficar fluida.' : ''}${silence}`
 })
 
 export function relieveBackdrop(framesPerSecond: number): void {

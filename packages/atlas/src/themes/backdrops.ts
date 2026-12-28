@@ -67,7 +67,8 @@ export function backdropOf(identifier: string | undefined, mode: TThemeMode): TB
 		case 'deco':
 		case 'clock':
 		case 'contour':
-		case 'stained': return canvas(`background:${identifier}`, true)
+		case 'stained':
+		case 'vaporwave': return canvas(`background:${identifier}`, true)
 		case 'glass': return canvas('background:glass', true, 'bg-glass')
 		case 'neon': return markup('<div class="bg-neon"><div class="bg-neon-sun"></div><div class="bg-neon-grid"></div></div>')
 		case 'paper': return markup('<div class="bg-paper"></div>')

@@ -1,0 +1,13 @@
+[data-style='vaporwave'] .window { border-color: var(--bevel-bright) var(--bevel-dim) var(--bevel-dim) var(--bevel-bright); }
+[data-style='vaporwave'] .titlebar { border-bottom: 2px solid var(--bevel-dim); }
+[data-style='vaporwave'] .window-title { font-family: 'Courier New', 'Liberation Mono', monospace; font-weight: 700; letter-spacing: 0.04em; }
+[data-style='vaporwave'] h1, [data-style='vaporwave'] h2 { letter-spacing: 0.08em; }
+[data-style='vaporwave'] h1 { color: var(--accent); }
+[data-style='vaporwave'] .window-button { width: 22px; height: 20px; border: 2px solid; border-color: var(--bevel-bright) var(--bevel-dim) var(--bevel-dim) var(--bevel-bright); border-radius: 0; background: var(--surface); color: var(--text); }
+[data-style='vaporwave'] .window-button:active { border-color: var(--bevel-dim) var(--bevel-bright) var(--bevel-bright) var(--bevel-dim); }
+[data-style='vaporwave'] .btn { border: 2px solid; border-color: var(--bevel-bright) var(--bevel-dim) var(--bevel-dim) var(--bevel-bright); font-weight: 600; }
+[data-style='vaporwave'] .btn:active { border-color: var(--bevel-dim) var(--bevel-bright) var(--bevel-bright) var(--bevel-dim); }
+[data-style='vaporwave'] .taskbar { border-image: var(--tape-line) 1; }
+[data-style='vaporwave'] .task[data-active] { box-shadow: inset 0 -3px 0 var(--accent); }
+[data-style='vaporwave'][data-mode='light'] .desk-icon { text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 5px #fff, 0 0 8px #fff; }
+[data-style='vaporwave'][data-mode='light'] .desk-icon svg { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 3px #fff); }
