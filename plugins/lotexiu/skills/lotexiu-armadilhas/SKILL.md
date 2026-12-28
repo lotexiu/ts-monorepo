@@ -141,6 +141,13 @@ O foco é da lib. Não chame `focus()` ao montar:
 
 `label`, `described`, `data-autofocus` e a entrada na ordem do Tab existem a partir de `typescript` 3.5.0 e `dom` 2.4.0. A volta do foco com `autoFocus` pede também `react` 2.0.2 ou `svelte` 1.0.2.
 
+## 11. Sobreposição criada já aberta e contorno no alto contraste
+
+Os dois casos são defeitos do `typescript` até a 3.5.0, corrigidos na 3.5.1. Atualize em vez de contornar.
+
+- `new Dialog({ value: true })` criado no render: no StrictMode a cópia descartada ficava no topo da `LayerStack`, e o Esc e os atalhos paravam de responder. Agora a camada só entra quando a parte `content` é lida para desenhar. Se você monta a sobreposição sem `parts.content()`, chame `control.layers.enter(control.id)` ao desenhar.
+- `Theme` com `contrast: 1` e um `StylePreset`: o `outline` sumia no fundo. Agora ele se afasta da superfície.
+
 ## Ao achar uma armadilha nova
 
 Reproduza num roteiro mínimo e veja se é erro de uso ou defeito da lib. Defeito se corrige na lib, com teste. Erro de uso entra aqui, com sintoma, causa e forma certa.
