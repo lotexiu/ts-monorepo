@@ -1,3 +1,4 @@
+import { textScale } from '../accessibility/preferences'
 import { computed, signal } from '@lotexiu/typescript'
 import { DESKTOP } from '../system/files/samples'
 import { entries, entryOf, renameEntry, trashEntries } from '../system/files/store'
@@ -42,7 +43,17 @@ export const shortcutSnap = persistedSignal('atlas.shortcuts.snap', true, isBool
 
 export const shortcutFlow = persistedSignal<TIconFlow>('atlas.shortcuts.flow', 'columns', isOneOf(ICON_FLOWS))
 
-export const iconCell = computed(() => ICON_SIZES[shortcutIconSize()])
+const SCALED_LABEL = { WIDTH: 0.6, HEIGHT: 30 } as const
+
+export const iconCell = computed<TIconCell>(() => {
+	const { width, height, glyph } = ICON_SIZES[shortcutIconSize()]
+	const growth = textScale() - 1
+	return { width: Math.round(width * (1 + growth * SCALED_LABEL.WIDTH)), height: Math.round(height + growth * SCALED_LABEL.HEIGHT), glyph }
+})
+
+const SPACE_AROUND_GLYPH = 12
+
+export const labelTopOf = (shortcut: TShortcut, cell: TIconCell): number => shortcut.y + cell.glyph + SPACE_AROUND_GLYPH
 
 const DEFAULT_APP_IDS = ['vitrine', 'monitor', 'temas', 'papel-de-parede', 'equalizador', 'navegador', 'criador', 'janelas', 'configuracoes', 'feedback', 'ajuda', 'arquivos', 'camera', 'terminal']
 

@@ -45,6 +45,21 @@ export function createHelpTopics({ id, name, help }: TFramework): readonly THelp
 			],
 		},
 		{
+			id: 'acessibilidade',
+			title: 'Acessibilidade',
+			group: 'Aparência',
+			summary: 'Ajustes para ver, ouvir e usar melhor, e como verificar uma tela.',
+			related: ['atalhos', 'headless', 'temas'],
+			demo: 'acessibilidade',
+			sections: [
+				{ paragraphs: ['O app Acessibilidade começa por perfis: escolha um e vários ajustes ligam juntos. Eles somam; desligar um não desfaz o que outro ainda usa. Cada ajuste também pode ser mudado sozinho nas abas. Na tela de entrada, o botão com o boneco traz os principais antes de entrar.'] },
+				{ heading: 'Andar sem mouse', paragraphs: ['F6 passa da janela para a barra de tarefas e para a área de trabalho; Shift + F6 volta. Dentro de cada parte, Tab e setas. Alt + Q troca de janela, Alt + H liga o alto contraste e Alt + U abre o app. Todas essas teclas podem ser trocadas em Atalhos de teclado, menos Alt + Q.'] },
+				{ heading: 'O leitor de tela daqui é uma demonstração', paragraphs: ['Ele calcula o nome, a função e o estado de cada elemento, como manda o padrão, e escreve a frase. Serve para entender o que falta numa tela. Não substitui NVDA, JAWS, VoiceOver ou TalkBack, que leem a página inteira por conta própria, sem depender deste ajuste.'] },
+				{ heading: 'O que o verificador não vê', paragraphs: ['Ele acha o que dá para medir: nomes que faltam, contraste, alvos pequenos, conteúdo fora do alcance do teclado. Não sabe se um nome faz sentido nem se a ordem é boa. Use como primeiro passo e teste com pessoas e com um leitor de verdade.'] },
+				{ heading: 'O que já vem dos controles headless', paragraphs: ['Switch, Slider, Tabs, Menu, Dialog e os outros entregam papel, estado e teclas em parts. O que falta é seu: o nome. Por isso Dialog e Popover aceitam label, para quando não há um título na tela.'], code: "const settings = new Popover({ label: 'Ajustes rápidos' })\nsettings.parts.trigger()['aria-haspopup']   // 'dialog'\nsettings.parts.content()['aria-label']      // 'Ajustes rápidos'" },
+			],
+		},
+		{
 			id: 'temas',
 			title: 'Temas e estilos visuais',
 			group: 'Aparência',

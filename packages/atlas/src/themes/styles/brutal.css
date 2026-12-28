@@ -13,3 +13,4 @@ html[data-animated='false'] .bg-brutal-shape { animation: none; }
 [data-style='brutal'] .window-button { border: 2px solid var(--outline); background: var(--surface); color: var(--text); border-radius: 0; }
 [data-style='brutal'] .desk-icon { background: var(--bg); border: 2px solid var(--outline); box-shadow: 3px 3px 0 var(--outline); text-shadow: none; }
 [data-style='brutal'] .btn[data-kind='primary'] { background: var(--accent); color: var(--on-accent); }
+[data-style='brutal'] .window:not([data-active]) .titlebar { --title-text: var(--text); opacity: 1; background: var(--raised); }

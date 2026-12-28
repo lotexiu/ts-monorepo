@@ -15,5 +15,5 @@ html[data-animated='false'] .boil > svg:first-child { opacity: 1; }
 [data-style='sketch'] .card, [data-style='sketch'] .popup, [data-style='sketch'] .listbox { border-radius: 12px 36px 14px 42px / 42px 14px 36px 12px; }
 [data-style='sketch'] .btn:hover { transform: rotate(-1.2deg); }
 [data-style='sketch'] .btn[data-kind='primary'] { box-shadow: 3px 3px 0 var(--outline); }
-[data-style='sketch'] h1, [data-style='sketch'] h2 { text-decoration: underline wavy color-mix(in srgb, var(--accent) 70%, transparent) 1.5px; text-underline-offset: 5px; }
+[data-style='sketch'] .page-title, [data-style='sketch'] h2 { text-decoration: underline wavy color-mix(in srgb, var(--accent) 70%, transparent) 1.5px; text-underline-offset: 5px; }
 [data-style='sketch'] .taskbar { border-color: var(--outline); border-width: 2px; }

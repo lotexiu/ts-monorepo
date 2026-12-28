@@ -24,7 +24,7 @@ const TITLE_ANYWHERE = 1
 
 const plain = (text: string): string => StringUtils.noAccent(text).toLowerCase()
 
-export const launcherDialog = new Dialog({})
+export const launcherDialog = new Dialog({ described: false })
 export const launcherQuery = signal('')
 export const launcherIndex = signal(0)
 

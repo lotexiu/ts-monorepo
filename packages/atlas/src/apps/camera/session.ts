@@ -158,7 +158,7 @@ async function capture(): Promise<void> {
 	if (blob === undefined) return
 	cameraFlashing.set(true)
 	setTimeout(() => cameraFlashing.set(false), FLASH_MILLISECONDS)
-	playTune([1400, 900])
+	playTune([1400, 900], 'clique da câmera')
 	const moment = new Date().toLocaleString('pt-BR').replace(', ', ' ').replaceAll('/', '-').replaceAll(':', 'h')
 	const photo = await createFile(ensureFolder(CAMERA_FOLDER, 'Câmera', ensureFolder(PICTURES, 'Imagens', ROOT)), `Foto ${moment}.jpg`, blob)
 	if (photo === undefined) return

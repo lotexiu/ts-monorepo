@@ -14,15 +14,15 @@ html:is([data-phase='off'], [data-phase='suspended']) .desk-background { display
 .login-screen[data-stage='cover'] .login-center { align-content: start; padding-top: 14vh; }
 .login-clock { display: grid; justify-items: center; gap: 6px; text-align: center; text-shadow: 0 2px 18px color-mix(in srgb, var(--bg) 75%, transparent); }
 .login-clock strong { font-size: clamp(72px, 13vw, 150px); line-height: 1; font-weight: 300; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.login-screen:not([data-stage='cover']) .login-clock strong { font-size: 44px; font-weight: 400; }
-.login-clock span { font-size: 20px; }
-.login-screen:not([data-stage='cover']) .login-clock span { font-size: 14px; }
+.login-screen:not([data-stage='cover']) .login-clock strong { font-size: calc(44px * var(--text-scale)); font-weight: 400; }
+.login-clock span { font-size: calc(20px * var(--text-scale)); }
+.login-screen:not([data-stage='cover']) .login-clock span { font-size: calc(14px * var(--text-scale)); }
 .login-clock span::first-letter { text-transform: uppercase; }
-.login-notices { display: flex; align-items: center; gap: 8px; margin-top: 18px; padding: 8px 16px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 78%, transparent); color: var(--text); font-size: 13px; }
-.login-invite { display: grid; justify-items: center; gap: 4px; margin: 0 0 30px; font-size: 14px; animation: login-invite 2.4s ease-in-out infinite; text-shadow: 0 1px 8px color-mix(in srgb, var(--bg) 80%, transparent); }
+.login-notices { display: flex; align-items: center; gap: 8px; margin-top: 18px; padding: 8px 16px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 78%, transparent); color: var(--text); font-size: calc(13px * var(--text-scale)); }
+.login-invite { display: grid; justify-items: center; gap: 4px; margin: 0 0 30px; font-size: calc(14px * var(--text-scale)); animation: login-invite 2.4s ease-in-out infinite; text-shadow: 0 1px 8px color-mix(in srgb, var(--bg) 80%, transparent); }
 .login-person { display: grid; justify-items: center; gap: 12px; width: min(330px, 88vw); margin-top: 3vh; animation: login-person 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
 .login-person .avatar { --avatar-size: 116px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--surface) 70%, transparent), 0 0 0 6px var(--accent), 0 18px 40px rgba(0, 0, 0, 0.35); }
-.login-person > strong { font-size: 24px; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+.login-person > strong { font-size: calc(24px * var(--text-scale)); font-weight: 600; text-align: center; overflow-wrap: anywhere; }
 .login-form { display: grid; justify-items: center; gap: 10px; width: 100%; }
 .login-form[data-problem] { animation: login-refuse 0.4s ease; }
 .password-field { position: relative; display: flex; align-items: center; width: 100%; }
@@ -31,11 +31,11 @@ html:is([data-phase='off'], [data-phase='suspended']) .desk-background { display
 .password-field > div { position: absolute; right: 5px; display: flex; gap: 2px; }
 .password-field .window-button { color: var(--text); }
 .password-field .window-button[type='submit'] { background: var(--accent); color: var(--on-accent); }
-.login-problem { min-height: 18px; margin: 0; font-size: 13px; font-weight: 600; text-align: center; }
-.login-link { padding: 4px 8px; border: 0; border-radius: var(--radius); background: transparent; color: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.login-problem { min-height: 18px; margin: 0; font-size: calc(13px * var(--text-scale)); font-weight: 600; text-align: center; }
+.login-link { padding: 4px 8px; border: 0; border-radius: var(--radius); background: transparent; color: inherit; font-size: calc(13px * var(--text-scale)); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .login-link:hover { background: var(--accent-soft); }
 .login-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.login-note { margin: 0; font-size: 13px; line-height: 1.5; text-align: center; text-wrap: balance; }
+.login-note { margin: 0; font-size: calc(13px * var(--text-scale)); line-height: 1.5; text-align: center; text-wrap: balance; }
 .login-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 20px; }
 .login-screen[data-stage='cover'] .login-actions { display: none; }
 .login-actions .btn { background: color-mix(in srgb, var(--surface) 80%, transparent); }
@@ -44,7 +44,7 @@ html:is([data-phase='off'], [data-phase='suspended']) .desk-background { display
 .rest-screen > div { position: absolute; inset: 0 auto auto 0; animation: rest-across 47s ease-in-out infinite alternate; }
 .rest-screen > div > div { animation: rest-along 31s ease-in-out infinite alternate; color: var(--text-on-background); }
 .rest-screen .login-clock { width: 340px; }
-.rest-screen .login-clock strong { font-size: 96px; }
+.rest-screen .login-clock strong { font-size: calc(96px * var(--text-scale)); }
 
 .power-screen { position: fixed; inset: 0; z-index: 310000; display: grid; place-content: center; justify-items: center; gap: 26px; background: #050608; color: #e9ecf3; animation: login-appear 0.5s ease-out; }
 .power-logo { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 24px; background: var(--accent); color: var(--on-accent); animation: power-breathe 1.8s ease-in-out infinite; }
@@ -53,11 +53,11 @@ html:is([data-phase='off'], [data-phase='suspended']) .desk-background { display
 .power-dots i:nth-child(2) { animation-delay: 0.14s; }
 .power-dots i:nth-child(3) { animation-delay: 0.28s; }
 .power-dots i:nth-child(4) { animation-delay: 0.42s; }
-.power-screen p { font-size: 15px; letter-spacing: 0.02em; }
+.power-screen p { font-size: calc(15px * var(--text-scale)); letter-spacing: 0.02em; }
 .power-button { display: grid; place-items: center; width: 78px; height: 78px; padding: 0; border: 1px solid #2c313d; border-radius: 50%; background: #0c0e13; color: #8e97ab; cursor: pointer; transition: color 0.25s, border-color 0.25s, box-shadow 0.25s; }
 .power-button:hover, .power-button:focus-visible { color: #ffffff; border-color: var(--accent); box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 55%, transparent); outline: none; }
 .power-screen[data-phase='suspended'] .power-button { animation: power-sleep 3.6s ease-in-out infinite; }
-.power-screen small { color: #8e97ab; font-size: 12px; }
+.power-screen small { color: #8e97ab; font-size: calc(12px * var(--text-scale)); }
 
 .screen-tint { position: fixed; inset: 0; z-index: 2000000; pointer-events: none; mix-blend-mode: multiply; }
 
@@ -93,7 +93,7 @@ html[data-animated='false'] :is(.login-screen, .login-screen *, .rest-screen, .p
 
 .quick-settings { display: grid; gap: 12px; width: min(320px, 88vw); padding: 10px; }
 .quick-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.quick-tile { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 8px 12px; border: var(--border-width) solid var(--outline); border-radius: var(--radius); background: var(--control-bg, var(--raised)); color: var(--text); font-size: 13px; line-height: 1.25; text-align: left; cursor: pointer; }
+.quick-tile { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 8px 12px; border: var(--border-width) solid var(--outline); border-radius: var(--radius); background: var(--control-bg, var(--raised)); color: var(--text); font-size: calc(13px * var(--text-scale)); line-height: 1.25; text-align: left; cursor: pointer; }
 .quick-tile > svg { flex: none; }
 .quick-tile:hover { border-color: var(--accent); }
 .quick-tile[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
@@ -103,7 +103,7 @@ html[data-animated='false'] :is(.login-screen, .login-screen *, .rest-screen, .p
 .quick-button .avatar { --avatar-size: 28px; }
 
 .launcher { display: grid; gap: 10px; width: 100%; }
-.launcher .field { min-height: 44px; font-size: 16px; }
+.launcher .field { min-height: 44px; font-size: calc(16px * var(--text-scale)); }
 .launcher-list { display: grid; gap: 2px; height: min(424px, 56vh); overflow: auto; align-content: start; }
 .launcher-item { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 12px; border-radius: var(--radius); cursor: pointer; }
 .launcher-item > span:nth-child(2) { display: grid; }

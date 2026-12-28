@@ -4,8 +4,8 @@
 html[data-animated='false'] .bg-pixel::before { animation: none; }
 [data-style='pixel'] { image-rendering: pixelated; }
 [data-style='pixel'] .window, [data-style='pixel'] .btn, [data-style='pixel'] .card, [data-style='pixel'] .field, [data-style='pixel'] .listbox, [data-style='pixel'] .popup, [data-style='pixel'] .task, [data-style='pixel'] .badge, [data-style='pixel'] .window-button { border-radius: 0; }
-[data-style='pixel'] .window-title, [data-style='pixel'] .btn, [data-style='pixel'] .task, [data-style='pixel'] h1, [data-style='pixel'] h2, [data-style='pixel'] h3 { font-size: 11px; line-height: 1.6; text-transform: uppercase; }
-[data-style='pixel'] body, [data-style='pixel'] p, [data-style='pixel'] .small { font-size: 10px; line-height: 1.7; }
+[data-style='pixel'] .window-title, [data-style='pixel'] .btn, [data-style='pixel'] .task, [data-style='pixel'] .page-title, [data-style='pixel'] h2, [data-style='pixel'] h3 { font-size: calc(11px * var(--text-scale)); line-height: 1.6; text-transform: uppercase; }
+[data-style='pixel'] body, [data-style='pixel'] p, [data-style='pixel'] .small { font-size: calc(10px * var(--text-scale)); line-height: 1.7; }
 [data-style='pixel'] .btn { box-shadow: 0 3px 0 var(--outline); }
 [data-style='pixel'] .btn:active { transform: translateY(3px); box-shadow: none; }
 [data-style='pixel'] .slider-thumb { border-radius: 0; }

@@ -26,7 +26,7 @@ const optionKeyTypesText = typeof navigator !== 'undefined' && navigator.userAge
 const BROWSER_COMBINATIONS: readonly string[] = ['Ctrl T', 'Ctrl N', 'Ctrl W', 'Ctrl Shift T', 'Ctrl Shift N', 'Ctrl Shift W', 'Ctrl Tab', 'Ctrl Shift Tab', 'Alt F4', 'Alt Tab', 'Alt Shift Tab', 'Ctrl R', 'F5', 'F11', 'F12']
 const EDITING_COMBINATIONS: readonly string[] = ['Ctrl A', 'Ctrl C', 'Ctrl V', 'Ctrl X', 'Ctrl Z', 'Ctrl Y', 'Ctrl Shift Z', 'Ctrl ArrowLeft', 'Ctrl ArrowRight', 'Ctrl ArrowUp', 'Ctrl ArrowDown', 'Ctrl Backspace', 'Ctrl Delete']
 
-export const keysDialog = new Dialog({})
+export const keysDialog = new Dialog({ described: false })
 export const keyQuery = signal('')
 export const recordingAction = signal<string | undefined>(undefined)
 export const keyProblem = signal<string | undefined>(undefined)
@@ -60,7 +60,7 @@ const ACTION_GROUPS: readonly TKeyActionGroup[] = [
 			...fromSystem((id) => !powerIds.has(id) && !WINDOW_ACTION_IDS.includes(id) && id !== 'keys'),
 		],
 	},
-	{ title: 'Aplicativos', actions: ['arquivos', 'terminal', 'configuracoes', 'navegador', 'bloco-de-notas', 'calculadora', 'monitor', 'temas'].map(openerOf) },
+	{ title: 'Aplicativos', actions: ['arquivos', 'terminal', 'configuracoes', 'acessibilidade', 'navegador', 'bloco-de-notas', 'calculadora', 'monitor', 'temas'].map(openerOf) },
 	{
 		title: 'Janelas e áreas',
 		actions: [

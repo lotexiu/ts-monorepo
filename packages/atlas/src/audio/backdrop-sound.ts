@@ -1,4 +1,4 @@
-import { computed, signal } from '@lotexiu/typescript'
+import { computed, signal, Subscription } from '@lotexiu/typescript'
 import type { TCanvasSettings } from '@lotexiu/dom'
 import { isBetween, isBoolean, persistedSignal } from '../core/persisted'
 import { threads } from '../core/threads'
@@ -19,11 +19,17 @@ export const backdropVolume = persistedSignal<number>('atlas.backdrop.volume', B
 
 const pageIsVisible = signal(true)
 
-export const audibleProgram = computed<string | undefined>(() => {
+export type TBackdropEvent = { readonly program: string; readonly name: string; readonly detail: TCanvasSettings }
+
+export const backdropEventHappened = new Subscription<TBackdropEvent>()
+
+export const performingProgram = computed<string | undefined>(() => {
 	const program = threads().background?.program
-	const isPlaying = backdropSound() && backdropVolume() > 0 && systemPhase() === 'desktop' && pageIsVisible() && deskTheme.activeAdjustments().animated !== false && backdropPace().framesPerSecond !== 0
-	return isPlaying && program !== undefined && program in SOUNDSCAPES ? program : undefined
+	const isMoving = systemPhase() === 'desktop' && pageIsVisible() && deskTheme.activeAdjustments().animated !== false && backdropPace().framesPerSecond !== 0
+	return isMoving && program !== undefined && program in SOUNDSCAPES ? program : undefined
 })
+
+export const audibleProgram = computed<string | undefined>(() => (backdropSound() && backdropVolume() > 0 ? performingProgram() : undefined))
 
 const scenery = computed(() => {
 	const program = audibleProgram()
@@ -48,6 +54,7 @@ function perform(): void {
 }
 
 export function playBackdropEvent(program: string, name: string, detail: TCanvasSettings = NO_DETAIL): void {
+	if (performingProgram() === program) backdropEventHappened.notify({ program, name, detail })
 	if (playing?.program === program && audibleProgram() === program) SOUNDSCAPES[program].events?.[name]?.(playing.instrument, detail)
 }
 

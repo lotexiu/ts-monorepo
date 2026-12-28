@@ -20,6 +20,8 @@ Os itens 1 a 8 foram reproduzidos na versão 3.3.1 do `@lotexiu/typescript`, e o
 | Lista de resultados vazia, ou `[]` onde devia haver itens | Argumentos fora de ordem (item 7) |
 | O canvas de fundo reage a cliques em janelas e menus | Falta `acceptsPointer` (item 9) |
 | O canvas recomeça do zero quando um ajuste muda | `mount` dentro de um efeito que lê signals (item 9) |
+| O leitor de tela diz só "diálogo", ou o verificador acusa `aria-labelledby` sem destino | Falta `label`, ou título e descrição que não são desenhados (item 10) |
+| Fechar o painel joga o foco no início da página | Foco inicial movido à mão (item 10) |
 
 ## 1. Não passe métodos soltos
 
@@ -119,6 +121,25 @@ CanvasUtils.mount({
 	onEvent: (name, detail) => tocar(name, detail),
 })
 ```
+
+## 10. Diálogos e painéis: nome, foco inicial e volta
+
+O conteúdo de `Dialog`, `AlertDialog` e `Popover` precisa de um nome. A parte `content` aponta para as partes `title` e `description`. Se a tela não desenha uma delas, o atributo aponta para o nada e o leitor de tela não diz o que abriu.
+
+| O que a tela mostra | Como criar |
+|---|---|
+| Título e descrição | `new Dialog()` e as partes `title` e `description` |
+| Só o título | `new Dialog({ described: false })` e a parte `title` |
+| Nenhum dos dois (painéis, menus de ajustes) | `new Popover({ label: 'Ajustes rápidos' })` |
+
+O foco é da lib. Não chame `focus()` ao montar:
+
+- Marque o campo que deve começar com o foco usando `data-autofocus` (ou `autofocus`). Sem marca, o diálogo modal foca o primeiro controle e o painel não modal deixa o foco no gatilho.
+- O painel não modal entra na ordem do Tab logo depois do gatilho, mesmo com o portal no fim do `body`, e devolve o foco ao fechar. Quem faz isso é `FloatingUtils.follow`, já usado por `useFloating` (React) e `floating` (Svelte). No Angular, chame `follow` num efeito e devolva a função dele na limpeza.
+- Ligando `FocusUtils.trap` à mão depois que o foco já entrou, passe o segundo argumento: o elemento que estava focado antes. `useFocusTrap` e `focusTrap` já fazem isso.
+- No Angular, o conteúdo projetado (`<ng-content>`) nasce antes de o painel abrir. Uma diretiva que foca ao ser criada age cedo demais; use a marca.
+
+`label`, `described`, `data-autofocus` e a entrada na ordem do Tab existem a partir das versões seguintes a `typescript` 3.4.0 e `dom` 2.3.0.
 
 ## Ao achar uma armadilha nova
 

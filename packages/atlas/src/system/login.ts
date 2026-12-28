@@ -34,7 +34,7 @@ systemPhase.subscribe(() => {
 function enterDesktop(): void {
 	reset('form')
 	loginAttempts.set(0)
-	playTune([523, 659, 784, 1046])
+	playTune([523, 659, 784, 1046], 'melodia de entrada')
 	enterPhase('desktop')
 	if (greeted()) return
 	greeted.set(true)

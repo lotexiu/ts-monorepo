@@ -29,7 +29,7 @@ function closeEverything(): void {
 function stop(restart: boolean): void {
 	restarting.set(restart)
 	closeEverything()
-	playTune([784, 587, 392])
+	playTune([784, 587, 392], 'melodia de saída')
 	enterPhase('stopping')
 	schedule(STOPPING_MILLISECONDS, () => (restart ? powerOn() : enterPhase('off')))
 }

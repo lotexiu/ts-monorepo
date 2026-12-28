@@ -28,7 +28,7 @@ Funcionam em template, `$derived` e `$effect`. Ler `fonte()` direto no template 
 |---|---|
 | `part(controle, 'nome', chave?)` | sempre: aplica `role`, `aria-*` e `data-*` da parte |
 | `portal(alvo?)` | popovers, menus e diálogos que não podem ser cortados por `overflow` |
-| `focusTrap()` | diálogos modais |
+| `focusTrap()` | diálogos modais; começa em `data-autofocus` e devolve o foco ao fechar |
 | `layer(controle, aberto)` | overlay que pode sumir sem fechar (a janela fechou com menu aberto) |
 | `outsidePointer(tratador, também?)` | fechar ao clicar fora |
 | `floating(popover, âncora)` | flutuante junto à âncora, com virada automática de lado |

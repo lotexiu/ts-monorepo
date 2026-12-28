@@ -1,3 +1,6 @@
+import { announce } from '../accessibility/announcer'
+import { highContrast, narratorEnabled, TEXT_SCALE, textScale } from '../accessibility/preferences'
+import { moveToRegion } from '../accessibility/regions'
 import { backdropSound } from '../audio/backdrop-sound'
 import { windowDesk } from '../core/desk'
 import { doNotDisturb } from '../core/notifications'
@@ -22,9 +25,25 @@ export const POWER_ACTIONS: readonly TSystemAction[] = [
 	{ id: 'shut-down', title: 'Desligar', words: 'pc computador energia', icon: 'Power', run: shutDown },
 ]
 
+function toggleAnnounced(name: string, value: { (): boolean; set(next: boolean): void }): void {
+	value.set(!value())
+	announce(`${name}: ${value() ? 'ligado' : 'desligado'}`)
+}
+
+function changeTextScale(direction: 1 | -1): void {
+	textScale.set(Math.min(TEXT_SCALE.MAXIMUM, Math.max(TEXT_SCALE.MINIMUM, Math.round((textScale() + TEXT_SCALE.STEP * direction) * 10) / 10)))
+	announce(`Texto em ${Math.round(textScale() * 100)}%`)
+}
+
 export const SYSTEM_ACTIONS: readonly TSystemAction[] = [
 	...POWER_ACTIONS,
 	{ id: 'mode', title: 'Alternar claro e escuro', words: 'modo tema', icon: 'Sun', run: toggleMode },
+	{ id: 'high-contrast', title: 'Alto contraste', words: 'acessibilidade visão cores bordas enxergar', icon: 'Contrast', run: () => toggleAnnounced('Alto contraste', highContrast) },
+	{ id: 'text-larger', title: 'Aumentar o texto', words: 'acessibilidade letra fonte maior zoom', icon: 'AArrowUp', run: () => changeTextScale(1) },
+	{ id: 'text-smaller', title: 'Diminuir o texto', words: 'acessibilidade letra fonte menor zoom', icon: 'AArrowDown', run: () => changeTextScale(-1) },
+	{ id: 'narrator', title: 'Leitor de tela de demonstração', words: 'acessibilidade narrador voz cego falar', icon: 'AudioLines', run: () => toggleAnnounced('Leitor de demonstração', narratorEnabled) },
+	{ id: 'next-region', title: 'Ir para a próxima parte da mesa', words: 'acessibilidade teclado foco janela barra área', icon: 'SquareArrowRight', run: () => moveToRegion(1) },
+	{ id: 'previous-region', title: 'Voltar para a parte anterior da mesa', words: 'acessibilidade teclado foco janela barra área', icon: 'SquareArrowLeft', run: () => moveToRegion(-1) },
 	{ id: 'night', title: 'Luz noturna', words: 'tela quente filtro azul', icon: 'Sunrise', run: () => nightLight.set(!nightLight()) },
 	{ id: 'silence', title: 'Não perturbe', words: 'silenciar notificações', icon: 'BellOff', run: () => doNotDisturb.set(!doNotDisturb()) },
 	{ id: 'sounds', title: 'Sons do sistema', words: 'som volume mudo', icon: 'Volume2', run: () => soundsEnabled.set(!soundsEnabled()) },

@@ -1,3 +1,4 @@
+import { highContrast } from '../accessibility/preferences'
 import { backdropSound } from '../audio/backdrop-sound'
 import { doNotDisturb } from '../core/notifications'
 import { soundsEnabled } from '../core/sounds'
@@ -11,6 +12,7 @@ const toggleTile = (id: string, label: string, icon: string, value: { (): boolea
 
 export const QUICK_TILES: readonly TQuickTile[] = [
 	{ id: 'mode', label: 'Modo escuro', icon: 'Moon', pressed: () => deskTheme.mode() === 'dark', run: toggleMode },
+	toggleTile('high-contrast', 'Alto contraste', 'Contrast', highContrast),
 	toggleTile('night', 'Luz noturna', 'Sunrise', nightLight),
 	toggleTile('silence', 'Não perturbe', 'BellOff', doNotDisturb),
 	toggleTile('sounds', 'Sons', 'Volume2', soundsEnabled),
